@@ -201,7 +201,7 @@ windows-collections = "0.3"
 windows-numerics = "0.3"
 # What `windows`' own `implement` macro writes code against (authenticator/watch.rs). Already in the
 # tree through `windows`.
-windows-core = "0.62"
+windows-core = "0.101"
 # Voice typing's accurate engine: whisper.cpp, compiled from source (CMake + MSVC) and linked
 # statically, run on the CPU with a speech model downloaded once on request. Its Rust bindings are
 # generated with bindgen at build time (which needs libclang); its build settings (a fixed AVX2
