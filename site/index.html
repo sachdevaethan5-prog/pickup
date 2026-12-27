@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pickup: your iPhone, on your Windows PC</title>
+<meta name="description" content="Pickup brings your iPhone's texts, calls and sign-in codes to Windows, and lets AI tools like Claude read your phone and ask before they act. Free and open source.">
+<meta name="theme-color" content="#F04A32">
+<link rel="canonical" href="https://sachdevaethan5-prog.github.io/pickup/">
+<link rel="icon" type="image/svg+xml" href="assets/icon.svg">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Pickup: your iPhone, on your Windows PC">
+<meta property="og:description" content="Texts, calls and sign-in codes from your iPhone, on Windows. Free and open source.">
+<meta property="og:url" content="https://sachdevaethan5-prog.github.io/pickup/">
+<meta property="og:image" content="https://sachdevaethan5-prog.github.io/pickup/assets/social-preview.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="The Pickup logo, a phone with a stem and a leaf, next to the words: Texts, calls and sign-in codes from your iPhone, on Windows.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Pickup: your iPhone, on your Windows PC">
+<meta name="twitter:description" content="Texts, calls and sign-in codes from your iPhone, on Windows. Free and open source.">
+<meta name="twitter:image" content="https://sachdevaethan5-prog.github.io/pickup/assets/social-preview.png">
+<link rel="preload" href="assets/fonts/bricolage-grotesque-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/site.css">
+<script src="assets/site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the page</a>
+
+<!-- The page's own notch: the same dark pill that sits at the top of the app's window. -->
+<header class="notch lands">
+  <a class="notch-name" href="#top" aria-label="Pickup, top of the page">
+    <img src="assets/icon.svg" alt="" width="28" height="28">
+    <span>Pickup</span>
+  </a>
+  <nav aria-label="Page">
+    <a class="notch-link" href="docs/">Docs</a>
+    <a class="notch-link wide" href="https://github.com/sachdevaethan5-prog/pickup">GitHub</a>
+    <a class="notch-get" href="https://github.com/sachdevaethan5-prog/pickup/releases/latest">Download</a>
+  </nav>
+</header>
+
+<main id="main">
+
+<section class="hero on-tomato" id="top">
+  <div class="wrap hero-grid">
+    <!-- The logo's phone, hanging from the top of the page by its stem. Same shapes as brand/icon.svg. -->
+    <svg class="hang" viewBox="60 0 136 240" aria-hidden="true" focusable="false">
+      <rect x="80" y="72" width="96" height="152" rx="16" fill="#FFF4DF"/>
+      <g fill="#2B1614">
+        <path fill-rule="evenodd" d="M100 64H156A28 28 0 0 1 184 92V206A28 28 0 0 1 156 234H100A28 28 0 0 1 72 206V92A28 28 0 0 1 100 64ZM100 82A10 10 0 0 0 90 92V206A10 10 0 0 0 100 216H156A10 10 0 0 0 166 206V92A10 10 0 0 0 156 82H150V88A12 12 0 0 1 138 100H118A12 12 0 0 1 106 88V82Z"/>
+        <path d="M117 72V-2000H139V72Z"/>
+        <path transform="matrix(-1 0 0 1 256 0)" d="M130 56C128 28 154 14 200 18C198 46 172 62 130 56Z"/>
+      </g>
+    </svg>
+
+    <div class="hero-words">
+      <h1>Your iPhone,<br>on your PC.</h1>
+      <p class="lede">Pickup brings your iPhone's texts, calls and sign-in codes to Windows. AI tools like Claude can read your texts and codes too, and they ask before they send anything.</p>
+      <div class="actions">
+        <a class="btn" href="https://github.com/sachdevaethan5-prog/pickup/releases/latest">
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 20h16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Download for Windows
+        </a>
+        <a class="btn btn-line" href="https://github.com/sachdevaethan5-prog/pickup">See the code on GitHub</a>
+      </div>
+      <p class="fine">Free and open source. Windows 11 and an iPhone. Nothing to install on the phone.</p>
+    </div>
+  </div>
+
+  <figure class="wrap shot hero-shot">
+    <!-- The window at rest, with a song playing. The two cards over it are cut from the app itself and drop in the way they do there. -->
+    <div class="stage">
+    <picture>
+      <source media="(max-width: 760px)" srcset="assets/window-phone.webp" width="1166" height="1280">
+      <img src="assets/window.webp?v=2" width="2360" height="1520" fetchpriority="high"
+        alt="Pickup's window. On the left a tomato red tile shows Jordan's iPhone, connected, at 76 percent, above Messages, Calls, iPhone, Codes, Drop and Settings. A dark pill at the top holds a sign-in code, 480579, with a Copy button. The rest is a text conversation with Zoe.">
+    </picture>
+    <div class="scene" aria-hidden="true">
+      <img class="n-code" src="assets/notch-code.webp" width="608" height="96" alt="">
+      <img class="n-call" src="assets/notch-call.webp?v=2" width="800" height="272" alt="">
+    </div>
+    </div>
+    <figcaption>The real app. The people and numbers in it are made up. <button class="again" type="button" hidden>Play it again</button></figcaption>
+  </figure>
+</section>
+
+<section class="live on-bark" aria-labelledby="h-bar">
+  <div class="wrap split">
+    <div class="words">
+      <h2 id="h-bar">Your iPhone, at the top of your screen.</h2>
+      <p>A slim bar sits on the top edge of your desktop: your iPhone's name, the signal of both lines, Wi-Fi, battery and Focus, and how many texts and missed calls wait. Clicks go through it.</p>
+      <p>Rest the mouse on it and a card opens with all of it in words. Texts and calls grow out of it, and you can answer a text right there.</p>
+      <p class="aside">The bars, Wi-Fi and Focus need the screen link and the iPhone on the same Wi-Fi. Over Bluetooth alone it shows the name and the battery.</p>
+      <p class="more"><a href="docs/messages.html#bar">The bar and notifications on your desktop</a></p>
+    </div>
+    <figure class="shot drop">
+      <img src="assets/desk-bar-card.webp?v=3" width="840" height="640" loading="lazy" alt="A dark bar at the top of a desktop with Robin's iPhone 15 Pro Max, signal bars, Wi-Fi, a battery at 82, 3 texts and 1 missed call. Under it a card lists both lines, Wi-Fi, Focus, battery and what waits in Pickup.">
+      <figcaption>The bar with its card open. From the design, with a made-up phone.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="signin on-cream" aria-labelledby="h-signin">
+  <div class="wrap split">
+    <div class="words">
+      <h2 id="h-signin">The code is there before you reach for the phone.</h2>
+      <p>A site texts you a code. Pickup opens this small window by itself, with the code already copied. Paste it and carry on.</p>
+      <p>A login request gets the same window. If your iPhone offers Approve and Deny, they show up on the PC. Pickup never approves anything by itself, and the buttons stay off for a moment after the window appears, so a stray click can't say yes.</p>
+      <p class="aside">When you share your screen, Pickup covers the code until you press Show.</p>
+      <p class="more"><a href="docs/codes.html">How codes work</a></p>
+    </div>
+    <div class="windows">
+      <figure class="window pop">
+        <img src="assets/sign-in-code.webp" width="1080" height="552" loading="lazy" alt="Pickup's sign-in window showing a Cloudflare verification code, 482 193, with a Copy button.">
+      </figure>
+      <figure class="window pop second">
+        <img src="assets/sign-in-request.webp" width="1080" height="552" loading="lazy" alt="Pickup's sign-in window showing a login request from Duo Mobile, with Deny and Approve buttons.">
+      </figure>
+      <p class="caption">Shown with sample requests.</p>
+    </div>
+  </div>
+</section>
+
+<section class="talk on-bark" aria-labelledby="h-talk">
+  <div class="wrap">
+    <h2 id="h-talk">Texts and calls, where your hands already are.</h2>
+    <div class="talk-grid">
+      <figure class="shot arrive">
+        <picture>
+          <source media="(max-width: 760px)" srcset="assets/calls-phone.webp?v=2" width="966" height="1280">
+          <img src="assets/calls.webp?v=2" width="2360" height="1520" loading="lazy" alt="Pickup's Calls page: recent calls grouped by day with each caller's name and number, missed ones in red, each with a button to call back.">
+        </picture>
+      </figure>
+      <div class="facts">
+        <div>
+          <h3>Texts</h3>
+          <p>They land as they arrive, with the names and photos from your contacts. Answer from your keyboard.</p>
+        </div>
+        <div>
+          <h3>Calls</h3>
+          <p>See who is ringing, then answer or decline from the PC. On Windows 11 the call can play through your PC's speakers and microphone, with one switch to move it back to the iPhone. <a href="docs/calls.html">Calls on your PC</a></p>
+        </div>
+        <div>
+          <h3>Nothing else</h3>
+          <p>Out of the box you get messages, calls, sign-in codes and music controls. Notifications from other apps stay off until you turn them on.</p>
+        </div>
+      </div>
+      <figure class="shot ring drop">
+        <picture>
+          <source media="(max-width: 760px)" srcset="assets/call-phone.webp?v=2" width="832" height="300">
+          <img src="assets/call.webp?v=2" width="1160" height="400" loading="lazy" alt="A call coming in from Jane Doe, dropping down from the top of Pickup's window with Decline and Answer buttons.">
+        </picture>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section class="ai on-cream" aria-labelledby="h-ai">
+  <div class="wrap">
+    <div class="split">
+      <div class="words">
+        <h2 id="h-ai">Claude can read your phone. It can't act without you.</h2>
+        <p>It is off until you turn it on, with a switch for each kind of access. Then AI tools like Claude Code, Codex, Cursor and VS Code can fetch your newest sign-in code, search your texts, or read a whole conversation and tell you what it's about.</p>
+        <p>Settings gives you one line to paste into each AI tool.</p>
+        <p class="more"><a href="docs/ai.html">What AI tools can and can't do</a></p>
+      </div>
+      <figure class="asks drop">
+        <img src="assets/ai-asks.webp?v=2" width="840" height="538" loading="lazy" alt="Pickup asking: Claude Code, an AI tool, wants to text Zoe. The message is shown, with Don't send and Send buttons.">
+      </figure>
+    </div>
+
+    <div class="rules rows-in">
+      <div>
+        <h3>Reads without asking</h3>
+        <ul>
+          <li>Your newest sign-in code <code>get_latest_code</code></li>
+          <li>A search of your texts <code>search_messages</code></li>
+          <li>Who texted you, and a whole conversation <code>read_conversation</code></li>
+          <li>Battery and connection <code>phone_status</code></li>
+        </ul>
+      </div>
+      <div>
+        <h3>Asks you first</h3>
+        <ul>
+          <li>Sending a text <code>send_text</code></li>
+          <li>Sending a file to the phone <code>send_file_to_phone</code></li>
+        </ul>
+      </div>
+      <div>
+        <h3>Can't, ever</h3>
+        <ul>
+          <li>Approve or deny a sign-in. Pickup never gives AI that button. You click it yourself.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="live on-bark" aria-labelledby="h-live">
+  <div class="wrap split">
+    <div class="words">
+      <h2 id="h-live">Your iPhone's screen, in a window.</h2>
+      <p>The iPhone page shows your phone live. Click to tap, type on your keyboard, or move it into a small window of its own. It runs over Wi-Fi while the phone is unlocked.</p>
+      <p>It needs iOS 27, Developer Mode on the phone and a free helper program.</p>
+      <p class="more"><a href="docs/iphone.html">Set up the iPhone's screen</a></p>
+    </div>
+    <figure class="shot arrive">
+      <picture>
+        <source media="(max-width: 760px)" srcset="assets/iphone-page-phone.webp" width="960" height="1520">
+        <img src="assets/iphone-page.webp?v=2" width="2360" height="1520" loading="lazy" alt="Pickup's iPhone page before it starts: a phone-shaped frame that says to unlock your iPhone and leave it unlocked, with a Start button, and Home, App switcher and Search beside it.">
+      </picture>
+      <figcaption>The page before you press Start.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="link on-cream" aria-labelledby="h-link">
+  <div class="wrap">
+    <h2 id="h-link">Phone to PC. Nothing in between.</h2>
+    <dl class="lines rows-in">
+      <div>
+        <dt>Bluetooth</dt>
+        <dd>Texts, calls, notifications and codes go straight from the iPhone to your PC. You pair once in the iPhone's Bluetooth settings.</dd>
+      </div>
+      <div>
+        <dt>Wi-Fi</dt>
+        <dd>Drop, a tab in Pickup, sends photos and files both ways over your own Wi-Fi.</dd>
+      </div>
+      <div>
+        <dt>A cable</dt>
+        <dd>Almost never. Setting up the iPhone's screen takes one once, to fetch Apple's screen tools. After that it runs over Wi-Fi.</dd>
+      </div>
+      <div>
+        <dt>A server</dt>
+        <dd>There isn't one. No account either. Your history is a file on your PC.</dd>
+      </div>
+    </dl>
+  </div>
+</section>
+
+<section class="cant on-canvas" aria-labelledby="h-cant">
+  <div class="wrap narrow">
+    <h2 id="h-cant">What it can't do.</h2>
+    <p class="lede-s">An iPhone only hands a PC so much. Better you hear it here.</p>
+    <ul class="nos">
+      <li><strong>Show texts you typed on the phone.</strong> Over Bluetooth the iPhone hands over what people send you, not what you send from the phone. Texts you send from Pickup do show.</li>
+      <li><strong>Show pictures in texts.</strong> You get a note that says to open it on your iPhone.</li>
+      <li><strong>Sync your whole iMessage history.</strong> Apple keeps that to its own devices. On a fresh install you start with an empty or nearly empty list, and Pickup keeps every text that comes in after that.</li>
+      <li><strong>Pick iMessage or SMS.</strong> The iPhone decides how a text goes out.</li>
+      <li><strong>Carry FaceTime and other apps' calls.</strong> Only the iPhone's own phone calls can play on the PC.</li>
+      <li><strong>Run next to Phone Link.</strong> Only one app can hold the iPhone's texts, so Phone Link has to be closed.</li>
+      <li><strong>Two PCs at once.</strong> Not tested yet, so count on one.</li>
+      <li><strong>Use every Bluetooth adapter.</strong> Yours has to be able to act as a peripheral. Pickup tells you if it can't, and a small Bluetooth 5 USB adapter fixes it.</li>
+      <li><strong>Pair with Android.</strong> It is built for the iPhone.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="faq on-canvas" aria-labelledby="h-faq">
+  <div class="wrap narrow">
+    <h2 id="h-faq">Questions</h2>
+    <details>
+      <summary>Is it really free?</summary>
+      <p>Yes. It is open source under the MIT license, the code is on GitHub, and there is nothing to pay for.</p>
+    </details>
+    <details>
+      <summary>What do I need?</summary>
+      <p>A PC with Windows 11 and Bluetooth, and an iPhone. Windows 10 may work, but it has not been tried. The iPhone's screen also needs iOS 27. <a href="docs/">Install and pair</a> takes about five minutes.</p>
+    </details>
+    <details>
+      <summary>Do I install anything on the iPhone?</summary>
+      <p>No. You pair in the iPhone's Bluetooth settings and turn on three switches there for notifications, texts and contacts. Pickup walks you through it.</p>
+    </details>
+    <details>
+      <summary>Does anything of mine go online?</summary>
+      <p>Your texts, calls and codes don't. Pickup has no server and no account. A few small things do reach the internet, each only for a feature you use. Pickup asks Apple's public catalog for an app's icon by the app's ID and for album art by artist and album name, and both have switches. <a href="docs/privacy.html">The whole list</a></p>
+    </details>
+    <details>
+      <summary>Why does Phone Link have to be closed?</summary>
+      <p>The iPhone gives its texts to one app at a time. While Phone Link holds them, Pickup gets nothing.</p>
+    </details>
+    <details>
+      <summary>Who made it?</summary>
+      <p>Ethan Sachdeva. Pickup is built on Tug, an open source app, and is not made or approved by Apple, Microsoft, Duo or Anthropic.</p>
+    </details>
+  </div>
+</section>
+
+<section class="close on-tomato" aria-labelledby="h-close">
+  <div class="wrap">
+    <h2 id="h-close">Pick it up.</h2>
+    <div class="actions">
+      <a class="btn" href="https://github.com/sachdevaethan5-prog/pickup/releases/latest">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 20h16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Download for Windows
+      </a>
+      <a class="btn btn-line" href="docs/">Read how to set it up</a>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="foot on-bark">
+  <div class="wrap foot-grid">
+    <p class="foot-name"><img src="assets/icon.svg" alt="" width="32" height="32"> Pickup</p>
+    <p>Made by Ethan Sachdeva. <a href="docs/">Docs</a> <a href="https://github.com/sachdevaethan5-prog/pickup">GitHub</a></p>
+    <p>Built on <a href="https://github.com/Davenee12/tug">Tug</a>, MIT licensed.</p>
+    <p class="small">iPhone, iMessage, Windows, Phone Link, Duo and the other names on this page belong to their owners.</p>
+  </div>
+</footer>
+</body>
+</html>

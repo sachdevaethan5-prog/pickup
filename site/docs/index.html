@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Install and pair | Pickup docs</title>
+<meta name="description" content="Install Pickup on Windows and pair your iPhone over Bluetooth. Five minutes, once.">
+<meta name="theme-color" content="#FFF4DF">
+<link rel="canonical" href="https://sachdevaethan5-prog.github.io/pickup/docs/">
+<link rel="icon" type="image/svg+xml" href="../assets/icon.svg">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Install and pair | Pickup docs">
+<meta property="og:description" content="Install Pickup on Windows and pair your iPhone over Bluetooth. Five minutes, once.">
+<meta property="og:url" content="https://sachdevaethan5-prog.github.io/pickup/docs/">
+<meta property="og:image" content="https://sachdevaethan5-prog.github.io/pickup/assets/social-preview.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="The Pickup logo, a phone with a stem and a leaf, next to the words: Texts, calls and sign-in codes from your iPhone, on Windows.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="../assets/fonts/bricolage-grotesque-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="docs">
+<a class="skip" href="#main">Skip to the page</a>
+
+<header class="notch">
+  <a class="notch-name" href="../" aria-label="Pickup, front page">
+    <img src="../assets/icon.svg" alt="" width="28" height="28">
+    <span>Pickup</span>
+  </a>
+  <nav aria-label="Site">
+    <a class="notch-link" href="./" aria-current="page">Docs</a>
+    <a class="notch-get" href="https://github.com/sachdevaethan5-prog/pickup/releases/latest">Download</a>
+  </nav>
+</header>
+
+<div class="shell">
+
+<!-- The page list. Beside the text on a wide screen, one row under the notch on a narrow one. -->
+<nav class="rail" aria-label="Docs pages">
+  <div class="rail-in">
+    <a class="rail-tile" href="./"><strong>Pickup docs</strong><span>Set it up, use it, fix it.</span></a>
+    <div class="rail-list">
+      <div class="rail-group">
+        <p>Start here</p>
+        <ul>
+          <li><a class="rail-link" href="./" aria-current="page"><span class="long">Install and pair</span><span class="short">Install</span></a></li>
+        </ul>
+      </div>
+      <div class="rail-group">
+        <p>What it does</p>
+        <ul>
+          <li><a class="rail-link" href="codes.html"><span class="long">Sign-in codes</span><span class="short">Codes</span></a></li>
+          <li><a class="rail-link" href="messages.html"><span class="long">Texts, notifications, files and music</span><span class="short">Texts</span></a></li>
+          <li><a class="rail-link" href="calls.html"><span class="long">Calls on your PC</span><span class="short">Calls</span></a></li>
+          <li><a class="rail-link" href="iphone.html"><span class="long">Your iPhone's screen</span><span class="short">iPhone</span></a></li>
+        </ul>
+      </div>
+      <div class="rail-group">
+        <p>Connect things</p>
+        <ul>
+          <li><a class="rail-link" href="ai.html"><span class="long">Claude and other AI tools</span><span class="short">AI tools</span></a></li>
+          <li><a class="rail-link" href="crm.html"><span class="long">Your own CRM</span><span class="short">CRM</span></a></li>
+        </ul>
+      </div>
+      <div class="rail-group">
+        <p>Help</p>
+        <ul>
+          <li><a class="rail-link" href="privacy.html"><span class="long">Privacy</span><span class="short">Privacy</span></a></li>
+          <li><a class="rail-link" href="help.html"><span class="long">When something doesn't work</span><span class="short">Help</span></a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<main id="main" class="page">
+  <header class="page-head">
+    <p class="kicker">Start here</p>
+    <h1>Install and pair</h1>
+    <p class="lede">Five minutes, once. After that Pickup connects by itself whenever your iPhone is near.</p>
+  </header>
+
+  <details class="toc-fold">
+    <summary>On this page</summary>
+    <ol>
+        <li><a href="#need">What you need</a></li>
+        <li><a href="#setup">Set it up</a></li>
+        <li><a href="#know">Good to know</a></li>
+    </ol>
+  </details>
+
+  <div class="doc">
+<section id="need" aria-labelledby="h-need">
+<h2 id="h-need">What you need</h2>
+<ul class="list">
+  <li>A 64-bit PC with Windows 11. Windows 10 may work, but it has not been tried.</li>
+  <li>Bluetooth on the PC. Pickup tells you if yours can't do what it needs, and a small Bluetooth 5 USB adapter should fix that.</li>
+  <li>An iPhone. Nothing gets installed on it.</li>
+</ul>
+</section>
+
+<section id="setup" aria-labelledby="h-setup">
+<h2 id="h-setup">Set it up</h2>
+<ol class="steps">
+  <li>
+    <p><b>Download Pickup and open it.</b> Get <code>Pickup_&lt;version&gt;_x64-setup.exe</code> from the <a href="https://github.com/sachdevaethan5-prog/pickup/releases/latest">download page</a>.</p>
+    <p>The installer isn't signed for Windows, so Windows may warn you. Click <b>More info</b>, then <b>Run anyway</b>.</p>
+  </li>
+  <li>
+    <p><b>Close Phone Link.</b> The iPhone gives its texts to one app at a time. While Phone Link holds them, Pickup gets nothing.</p>
+  </li>
+  <li>
+    <p><b>Pair.</b> On the iPhone, open <b>Settings</b>, then <b>Bluetooth</b>, and keep that page open. Pickup finds the phone. Press <b>Pair</b>, check that both show the same code, and tap <b>Allow</b> on the iPhone.</p>
+    <figure class="shot rise">
+      <picture>
+        <source media="(max-width: 760px)" srcset="../assets/pair-phone.webp?v=2" width="920" height="620">
+        <img src="../assets/pair.webp?v=2" width="1760" height="840" loading="lazy" alt="Pickup's first screen, Pair your iPhone, with a list of phones nearby and a Pair button.">
+      </picture>
+    </figure>
+  </li>
+  <li>
+    <p><b>Turn on three switches on the iPhone.</b> Still in Bluetooth, tap the info button next to your PC's name.</p>
+    <ul class="list">
+      <li><b>Share System Notifications</b> brings notifications, calls and codes.</li>
+      <li><b>Show Notifications</b> brings your texts.</li>
+      <li><b>Sync Contacts</b> brings names, photos and the list of recent calls.</li>
+    </ul>
+    <p>Pickup shows each one as it comes on. The last two are optional, and Pickup reminds you while they're off.</p>
+  </li>
+</ol>
+<p>That's it. When the tile at the top left says <b>Connected</b>, the next text or code you get shows up on the PC.</p>
+</section>
+
+<section id="know" aria-labelledby="h-know">
+<h2 id="h-know">Good to know</h2>
+<aside class="note">
+  <ul class="list">
+    <li>You pair once. Pickup reconnects by itself when the phone comes back, and when the PC wakes up.</li>
+    <li>From the start you get messages, calls and sign-ins. Other apps stay on the iPhone until you <a href="messages.html#notifications">switch them on</a>.</li>
+    <li>To see what a notification says, the iPhone has to show previews: <b>Settings</b>, <b>Notifications</b>, <b>Show Previews</b>, <b>Always</b>.</li>
+    <li>After the iPhone restarts, nothing connects until you unlock it once.</li>
+    <li>Closing the window keeps Pickup in the tray, so codes still come up.</li>
+  </ul>
+</aside>
+</section>
+  </div>
+
+  <div>
+  <nav class="turn" aria-label="Before and next">
+  
+  <a class="fwd" href="codes.html"><span>Next</span><strong>Sign-in codes</strong></a>
+  </nav>
+  <nav class="all-pages" aria-label="All docs pages">
+    <div class="rail-group">
+      <p>Start here</p>
+      <ul>
+        <li><a class="rail-link" href="./" aria-current="page"><span class="long">Install and pair</span><span class="short">Install</span></a></li>
+      </ul>
+    </div>
+    <div class="rail-group">
+      <p>What it does</p>
+      <ul>
+        <li><a class="rail-link" href="codes.html"><span class="long">Sign-in codes</span><span class="short">Codes</span></a></li>
+        <li><a class="rail-link" href="messages.html"><span class="long">Texts, notifications, files and music</span><span class="short">Texts</span></a></li>
+        <li><a class="rail-link" href="calls.html"><span class="long">Calls on your PC</span><span class="short">Calls</span></a></li>
+        <li><a class="rail-link" href="iphone.html"><span class="long">Your iPhone's screen</span><span class="short">iPhone</span></a></li>
+      </ul>
+    </div>
+    <div class="rail-group">
+      <p>Connect things</p>
+      <ul>
+        <li><a class="rail-link" href="ai.html"><span class="long">Claude and other AI tools</span><span class="short">AI tools</span></a></li>
+        <li><a class="rail-link" href="crm.html"><span class="long">Your own CRM</span><span class="short">CRM</span></a></li>
+      </ul>
+    </div>
+    <div class="rail-group">
+      <p>Help</p>
+      <ul>
+        <li><a class="rail-link" href="privacy.html"><span class="long">Privacy</span><span class="short">Privacy</span></a></li>
+        <li><a class="rail-link" href="help.html"><span class="long">When something doesn't work</span><span class="short">Help</span></a></li>
+      </ul>
+    </div>
+  </nav>
+  </div>
+
+  <nav class="toc" aria-label="On this page">
+    <p>On this page</p>
+    <div class="toc-list">
+      <span class="toc-mark"></span>
+      <ol>
+        <li><a href="#need">What you need</a></li>
+        <li><a href="#setup">Set it up</a></li>
+        <li><a href="#know">Good to know</a></li>
+      </ol>
+    </div>
+  </nav>
+</main>
+
+</div>
+
+<footer class="foot on-bark">
+  <div class="wrap foot-grid">
+    <p class="foot-name"><img src="../assets/icon.svg" alt="" width="32" height="32"> Pickup</p>
+    <p>Made by Ethan Sachdeva. <a href="https://github.com/sachdevaethan5-prog/pickup">GitHub</a></p>
+    <p>Built on <a href="https://github.com/Davenee12/tug">Tug</a>, MIT licensed.</p>
+    <p class="small">iPhone, iMessage, Windows, Phone Link, Duo and the other names on this page belong to their owners. Pickup is not made or approved by Apple, Microsoft, Duo or Anthropic.</p>
+  </div>
+</footer>
+</body>
+</html>

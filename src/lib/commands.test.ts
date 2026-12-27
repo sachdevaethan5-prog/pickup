@@ -1,0 +1,410 @@
+import { describe, expect, it } from "vitest";
+import {
+  afterPaletteSend,
+  callLabels,
+  callPick,
+  matchCalls,
+  notificationPick,
+  parseActions,
+  withCallers,
+  type ActionContext,
+  type Person,
+} from "./commands";
+import { threadKey } from "./format";
+import type { CallDirection, CallRecord, PhoneNotification } from "../types/protocol";
+
+const people: Person[] = [
+  { name: "zoe 💜", address: "+13025550173" },
+  { name: "Priya", address: "+12145550186" },
+  { name: "Jo Smith", address: "+15550000001" },
+  { name: "Jo Brown", address: "+15550000002" },
+  { name: "Mary Ann", address: "+15550000003" },
+  { name: "Mary", address: "+15550000004" },
+];
+
+// Shape doesn't matter for the parse: it only counts clearable and carries them through.
+const noteIds = (n: number): PhoneNotification[] =>
+  Array.from({ length: n }, (_, i) => ({ id: i }) as unknown as PhoneNotification);
+
+const ctx: ActionContext = {
+  code: { code: "591204", from: noteIds(1) },
+  clearable: noteIds(7),
+  doNotDisturb: false,
+  unread: 3,
+  apps: [
+    { appId: "com.google.Gmail", label: "Gmail", focusId: 42 },
+    { appId: "com.linkedin.LinkedIn", label: "LinkedIn", focusId: 43 },
+  ],
+};
+
+describe("parseActions", () => {
+  it("sends a text to someone by name, emoji and all", () => {
+    const [a] = parseActions("text zoe running late", people);
+    expect(a).toMatchObject({ kind: "send", text: "running late", person: { address: "+13025550173" } });
+    expect(a.label).toBe("Send “running late” to zoe 💜");
+  });
+
+  it("accepts a few verbs and keeps the message as typed", () => {
+    expect(parseActions("tell Priya On my way!", people)[0]).toMatchObject({ text: "On my way!" });
+    expect(parseActions("msg priya ok", people)[0]).toMatchObject({ person: { name: "Priya" } });
+  });
+
+  it("offers every person a name could mean instead of guessing", () => {
+    const actions = parseActions("text jo see you at 5", people);
+    expect(actions.map((a) => (a.kind === "send" ? a.person.address : ""))).toEqual(["+15550000001", "+15550000002"]);
+    // A full name settles it.
+    expect(parseActions("text jo brown see you", people)).toHaveLength(1);
+  });
+
+  it("prefers the longest name that fits", () => {
+    const [a] = parseActions("text mary ann lunch?", people);
+    expect(a).toMatchObject({ person: { name: "Mary Ann" }, text: "lunch?" });
+    const mary = parseActions("text mary lunch?", people);
+    expect(mary.map((x) => (x.kind === "send" ? x.person.name : ""))).toEqual(["Mary Ann", "Mary"]);
+  });
+
+  it("opens the conversation when there's no message yet", () => {
+    expect(parseActions("text zoe", people)[0]).toMatchObject({ kind: "open-chat", label: "Message zoe 💜" });
+  });
+
+  it("takes a phone number directly", () => {
+    expect(parseActions("text 302 555 0100 on my way", people)[0]).toMatchObject({
+      kind: "send",
+      person: { address: "3025550100", name: "(302) 555-0100" },
+      text: "on my way",
+    });
+  });
+
+  it("knows the media and navigation verbs", () => {
+    expect(parseActions("pause", people)).toEqual([{ kind: "media", command: "pause", label: "Pause" }]);
+    expect(parseActions("Next", people)[0]).toMatchObject({ command: "nextTrack" });
+    expect(parseActions("new message", people)[0]).toMatchObject({ kind: "open", target: "new-message" });
+  });
+
+  it("opens Wi-Fi Drop by name, with or without a phone connected", () => {
+    expect(parseActions("tugboat", people)).toEqual([{ kind: "open", target: "tugboat", label: "Wi-Fi Drop" }]);
+    expect(parseActions("drop", people)[0]).toMatchObject({ kind: "open", target: "tugboat" });
+    expect(parseActions("Send files", people)[0]).toMatchObject({ kind: "open", target: "tugboat" });
+    expect(parseActions("send to phone", people)[0]).toMatchObject({ kind: "open", target: "tugboat" });
+    // Only the exact words: a search that merely contains "drop" stays a search.
+    expect(parseActions("dropbox invoice", people)).toEqual([]);
+  });
+
+  it("opens the live phone by its words", () => {
+    expect(parseActions("open my iphone", people)).toEqual([{ kind: "open", target: "live", label: "Open my iPhone" }]);
+    expect(parseActions("My phone", people)[0]).toMatchObject({ kind: "open", target: "live" });
+    // One row only: the search for the word starts right under it.
+    const apps = [{ appId: "com.apple.mobilephone", label: "Phone", focusId: 7 }];
+    expect(parseActions("phone", people, { apps })).toHaveLength(1);
+    expect(parseActions("phon", people, { apps })).toMatchObject([{ kind: "show-app", focusId: 7 }]);
+    // A search that merely mentions a phone stays a search.
+    expect(parseActions("phone bill", people)).toEqual([]);
+  });
+
+  it("sends the clipboard to the phone from its words, and only those", () => {
+    const send = [{ kind: "send-clipboard", label: "Send clipboard to iPhone" }];
+    for (const words of ["clipboard", "Send clipboard", "send clipboard to iPhone", "paste to phone", "copy to iphone", "share clipboard"]) {
+      expect(parseActions(words, people)).toEqual(send);
+    }
+    // A search that merely mentions the clipboard stays a search, and "send to phone" is still Tugboat.
+    expect(parseActions("clipboard manager", people)).toEqual([]);
+    expect(parseActions("send to phone", people)).toEqual([{ kind: "open", target: "tugboat", label: "Wi-Fi Drop" }]);
+  });
+
+  it("stays out of the way of ordinary searches", () => {
+    expect(parseActions("dinner", people)).toEqual([]);
+    expect(parseActions("text", people)).toEqual([]);
+    expect(parseActions("text nobody hello", people)).toEqual([]);
+    expect(parseActions("", people)).toEqual([]);
+  });
+
+  it("copies the newest one-time code", () => {
+    expect(parseActions("copy code", people, ctx)[0]).toMatchObject({ kind: "copy-code", code: "591204" });
+    expect(parseActions("code", people, ctx)[0]).toMatchObject({ kind: "copy-code", code: "591204", label: "Copy code 591204" });
+    expect(parseActions("copy code", people, ctx)[0]).toMatchObject({ from: [{ id: 0 }] });
+  });
+
+  it("still offers copy code when there's none, but harmlessly", () => {
+    const [a] = parseActions("code", people, { ...ctx, code: null });
+    expect(a).toMatchObject({ kind: "copy-code", code: null, label: "No recent code to copy" });
+  });
+
+  it("doesn't mistake a longer search for the copy-code verb", () => {
+    expect(parseActions("zip code 90210", people, ctx)).toEqual([]);
+    expect(parseActions("promo code", people, ctx)).toEqual([]);
+    expect(parseActions("decode this", people, ctx)).toEqual([]);
+  });
+
+  it("clears everything, saying exactly how many", () => {
+    const [a] = parseActions("clear all", people, ctx);
+    expect(a).toMatchObject({ kind: "clear-all", label: "Clear 7 notifications on your iPhone" });
+    expect(a.kind === "clear-all" && a.items).toHaveLength(7);
+    expect(parseActions("clear all", people, { ...ctx, clearable: noteIds(1) })[0].label).toBe(
+      "Clear 1 notification on your iPhone",
+    );
+    expect(parseActions("clear all", people, { ...ctx, clearable: [] })[0].label).toBe("Nothing to clear on your iPhone");
+  });
+
+  it("never clears on a partial match", () => {
+    expect(parseActions("clear", people, ctx)).toEqual([]);
+    expect(parseActions("clear the table", people, ctx)).toEqual([]);
+  });
+
+  it("marks everything read, stating the count", () => {
+    expect(parseActions("mark all read", people, ctx)[0]).toMatchObject({ kind: "mark-all-read", count: 3, label: "Mark 3 conversations read" });
+    expect(parseActions("mark all as read", people, { ...ctx, unread: 1 })[0].label).toBe("Mark 1 conversation read");
+    expect(parseActions("mark all read", people, { ...ctx, unread: 0 })[0].label).toBe("Everything's already read");
+    expect(parseActions("mark", people, ctx)).toEqual([]);
+  });
+
+  it("toggles do not disturb and shows the resulting state", () => {
+    expect(parseActions("dnd", people, ctx)[0]).toMatchObject({ kind: "dnd", enabled: true, label: "Turn on Do not disturb" });
+    expect(parseActions("do not disturb", people, ctx)[0]).toMatchObject({ enabled: true });
+    expect(parseActions("dnd", people, { ...ctx, doNotDisturb: true })[0]).toMatchObject({ enabled: false, label: "Turn off Do not disturb" });
+    expect(parseActions("dnd on", people, { ...ctx, doNotDisturb: true })[0]).toMatchObject({ enabled: true });
+    expect(parseActions("do not disturb off", people, ctx)[0]).toMatchObject({ enabled: false });
+    expect(parseActions("dndx", people, ctx)).toEqual([]);
+  });
+
+  it("toggles voice typing and shows the resulting state", () => {
+    expect(parseActions("voice typing", people, ctx)[0]).toMatchObject({ kind: "voice", enabled: true, label: "Turn on voice typing" });
+    expect(parseActions("Voice", people, ctx)[0]).toMatchObject({ kind: "voice", enabled: true });
+    expect(parseActions("dictation", people, { ...ctx, voiceTyping: true })[0]).toMatchObject({ enabled: false, label: "Turn off voice typing" });
+    expect(parseActions("voice typing on", people, { ...ctx, voiceTyping: true })[0]).toMatchObject({ enabled: true });
+    expect(parseActions("voice to code off", people, ctx)[0]).toMatchObject({ enabled: false });
+    expect(parseActions("voice typing please", people, ctx).some((a) => a.kind === "voice")).toBe(false);
+  });
+
+  it("jumps the feed to an app's notifications, matched on its name", () => {
+    expect(parseActions("gmail", people, ctx)[0]).toMatchObject({
+      kind: "show-app",
+      appId: "com.google.Gmail",
+      focusId: 42,
+      label: "Show Gmail notifications",
+    });
+    expect(parseActions("linked", people, ctx)[0]).toMatchObject({ appId: "com.linkedin.LinkedIn" });
+  });
+
+  it("only offers apps that actually have notifications, and not inside a longer search", () => {
+    expect(parseActions("facebook", people, ctx)).toEqual([]);
+    expect(parseActions("gmail is down", people, ctx)).toEqual([]);
+    expect(parseActions("gmail", people, {})).toEqual([]);
+    // A single letter would match too much to be a real choice.
+    expect(parseActions("g", people, ctx)).toEqual([]);
+  });
+});
+
+describe("call", () => {
+  it("knows a caller who isn't a contact, by the name the phone gave the call", () => {
+    const c = { name: "Mum", number: "+15550100123", direction: "missed", at: null } as never;
+    const all = withCallers(people, [c, c, { name: null, number: "+18005550100" } as never, { name: "No caller ID", number: null } as never]);
+    expect(all).toHaveLength(people.length + 1);
+    expect(parseActions("call mum", all, { canDial: true })).toMatchObject([{ kind: "call", label: "Call Mum", person: { address: "+15550100123" } }]);
+  });
+
+  const dial = { canDial: true };
+
+  it("calls a person by their whole name, once calling from Pickup works", () => {
+    expect(parseActions("call priya", people, dial)).toEqual([
+      { kind: "call", person: people[1], label: "Call Priya", detail: "(214) 555-0186" },
+    ]);
+    expect(parseActions("ring zoe", people, dial)[0]).toMatchObject({ kind: "call", label: "Call zoe 💜" });
+  });
+
+  it("says that dialing is a normal call, unless their last call was one", () => {
+    const from = (appId?: string) => ({ name: "Priya", number: people[1].address, direction: "missed", at: null, appId }) as never;
+    const detail = (...calls: never[]) => parseActions("call priya", people, { canDial: true, calls })[0];
+    const normal = { label: "Call Priya", detail: "Normal phone call to (214) 555-0186" };
+    expect(detail(from())).toMatchObject(normal);
+    expect(detail(from("com.apple.facetime"), from("com.apple.mobilephone"))).toMatchObject(normal);
+    expect(detail(from("com.apple.mobilephone"), from())).toMatchObject({ detail: "(214) 555-0186" });
+  });
+
+  it("a call in Calls says so too, before it's pressed", () => {
+    const title = (appId: string | undefined, route: "back" | "app" | "dial" | null, app: string | null = null) => callLabels("Dana", { appId }, route, app).title;
+    expect(callLabels("Dana", {}, "dial", null)).toEqual({
+      title: "Call Dana on your iPhone as a normal phone call",
+      spoken: "Call Dana on your iPhone as a normal phone call",
+    });
+    expect(title("com.apple.mobilephone", "dial")).toBe("Call Dana on your iPhone");
+    expect(title("com.apple.facetime", "app", "FaceTime")).toBe("Call Dana back with FaceTime on your iPhone");
+    expect(title(undefined, "back")).toBe("Call Dana back on your iPhone");
+    expect(callLabels("Dana", { appId: "com.apple.mobilephone" }, "dial", null).spoken).toBe("Call Dana");
+  });
+
+  it("offers each match for a shared name, so one is picked on purpose", () => {
+    const rows = parseActions("call jo", people, dial);
+    expect(rows.map((r) => r.kind)).toEqual(["call", "call"]);
+  });
+
+  it("dials a typed number", () => {
+    expect(parseActions("call 302 555 0100", people, dial)[0]).toMatchObject({ kind: "call", person: { address: "3025550100" } });
+  });
+
+  it("says why instead of offering a call that can't work", () => {
+    expect(parseActions("call priya", people, {})).toEqual([
+      { kind: "call-setup", label: "Can't call Priya yet: turn on Settings › Calls › Calls on this PC" },
+    ]);
+  });
+
+  it("doesn't point at a switch that's off on purpose", () => {
+    expect(parseActions("call priya", people, { callsOff: true })).toEqual([
+      { kind: "call-setup", label: "Can't call Priya: this PC only gets notifications and codes" },
+    ]);
+  });
+
+  it("calls back from a missed call without hands-free", () => {
+    const missed = {
+      id: 9,
+      category: "missedCall",
+      title: "Priya",
+      live: true,
+      fresh: false,
+      removedAt: null,
+      receivedAt: 1,
+      flags: { positiveAction: true },
+    } as unknown as PhoneNotification;
+    expect(parseActions("call priya", people, { notifications: [missed] })).toEqual([
+      { kind: "call", person: people[1], label: "Call Priya back", detail: "From their missed call" },
+    ]);
+    const facetime = { ...missed, appId: "com.apple.facetime", appName: "FaceTime" };
+    expect(parseActions("call priya", people, { notifications: [facetime] })[0]).toMatchObject({ detail: "From their missed FaceTime call" });
+  });
+
+  it("never fires on a near miss", () => {
+    expect(parseActions("call priya later today", people, dial)).toEqual([]);
+    expect(parseActions("call nobody", people, dial)).toEqual([]);
+    expect(parseActions("callback", people, dial)).toEqual([]);
+  });
+});
+
+describe("afterPaletteSend", () => {
+  it("opens the conversation when the text was recorded, even as Not sent", () => {
+    expect(afterPaletteSend("sent")).toBe("open-conversation");
+    expect(afterPaletteSend("failed")).toBe("open-conversation");
+    expect(afterPaletteSend("unconfirmed")).toBe("open-conversation");
+  });
+  it("brings the typed text back when nothing was recorded", () => {
+    expect(afterPaletteSend("error")).toBe("restore-query");
+  });
+});
+
+describe("notificationPick (Ctrl+K)", () => {
+  const n = (appId: string, title: string, removedAt: number | null = null) => ({ appId, title, removedAt });
+
+  it("a Messages notification opens its conversation", () => {
+    expect(notificationPick(n("com.apple.MobileSMS", "Zoe"))).toEqual({
+      open: "messages",
+      thread: threadKey({ appId: "com.apple.MobileSMS", title: "Zoe" }),
+    });
+  });
+
+  it("other chat apps open their Feed row, never a Messages thread", () => {
+    for (const appId of ["net.whatsapp.WhatsApp", "com.microsoft.skype.teams", "com.tinyspeck.chatlyio", "com.example.newchat"]) {
+      expect(notificationPick(n(appId, "Zoe"))).toEqual({ open: "feed" });
+      // Cleared from the Feed: shown in full in the results, still not in Messages.
+      expect(notificationPick(n(appId, "Zoe", 1))).toEqual({ open: "here" });
+    }
+  });
+});
+
+describe("matchCalls (Ctrl+K)", () => {
+  const call = (direction: CallDirection, name: string | null, number: string | null, at: string | null): CallRecord => ({
+    direction,
+    name,
+    number,
+    at,
+  });
+  const SAM = "+15550100142";
+  // Newest first, as the phone sends them; one untimed call, as the phone can list.
+  const calls: CallRecord[] = [
+    call("missed", null, SAM, "2026-10-27T09:30:00"),
+    call("outgoing", "Priya Shah", "+12145550186", "2026-10-27T08:00:00"),
+    call("missed", null, null, "2026-10-26T22:10:00"),
+    call("incoming", "Sam", SAM, "2026-10-26T18:00:00"),
+    call("incoming", null, "+447700900123", "2026-10-25T12:00:00"),
+    call("missed", "Rosamund", "+19725550111", "2026-10-24T07:45:00"),
+    call("outgoing", "Sam", SAM, null),
+  ];
+  // Contacts by number: Sam is saved, so his call the phone listed without a name is his too.
+  const nameFor = new Map([[SAM, "Sam 💜"]]);
+  const at = (found: CallRecord[]) => found.map((c) => c.at);
+
+  it("finds a contact's calls by name, newest first, the untimed one last", () => {
+    expect(at(matchCalls("Sam", calls, nameFor))).toEqual(["2026-10-27T09:30:00", "2026-10-26T18:00:00", null]);
+    expect(at(matchCalls("  sa ", calls, nameFor))).toHaveLength(3);
+    // A word's start, like texts and notifications: "sam" isn't inside Rosamund.
+    expect(matchCalls("sam", calls, nameFor).some((c) => c.name === "Rosamund")).toBe(false);
+  });
+
+  it("matches the name the phone gave, and every word typed", () => {
+    expect(matchCalls("priya", calls, new Map())).toEqual([calls[1]]);
+    expect(matchCalls("pri sh", calls, new Map())).toEqual([calls[1]]);
+    expect(matchCalls("priya jones", calls, new Map())).toEqual([]);
+  });
+
+  it("finds part of a number however it's typed", () => {
+    expect(at(matchCalls("0142", calls, nameFor))).toEqual(["2026-10-27T09:30:00", "2026-10-26T18:00:00", null]);
+    expect(matchCalls("(555) 010-0142", calls, nameFor)).toHaveLength(3);
+    expect(matchCalls("+1 555 010 0142", calls, nameFor)).toHaveLength(3);
+    // A local number for an international one: the same last 10 digits.
+    expect(matchCalls("07700 900123", calls, nameFor)).toEqual([calls[4]]);
+  });
+
+  it("needs 3 digits before a number matches, and never matches a withheld one", () => {
+    expect(matchCalls("01", calls, nameFor)).toEqual([]);
+    expect(matchCalls("555", calls, nameFor).some((c) => c.number === null)).toBe(false);
+  });
+
+  it("caps the list", () => {
+    const many = Array.from({ length: 12 }, (_, i) => call("incoming", "Sam", SAM, `2026-10-${String(i + 10)}T10:00:00`));
+    const found = matchCalls("sam", many, nameFor);
+    expect(found).toHaveLength(5);
+    expect(found[0].at).toBe("2026-10-21T10:00:00");
+    expect(matchCalls("sam", many, nameFor, 2)).toHaveLength(2);
+  });
+
+  it("'missed' lists missed calls, of anyone or of whoever follows", () => {
+    expect(at(matchCalls("missed", calls, nameFor))).toEqual([
+      "2026-10-27T09:30:00",
+      "2026-10-26T22:10:00",
+      "2026-10-24T07:45:00",
+    ]);
+    expect(matchCalls("Missed calls", calls, nameFor)).toHaveLength(3);
+    expect(matchCalls("missed sam", calls, nameFor)).toEqual([calls[0]]);
+    expect(matchCalls("missed calls from 0142", calls, nameFor)).toEqual([calls[0]]);
+    expect(matchCalls("missed priya", calls, nameFor)).toEqual([]);
+  });
+
+  it("finds nothing for nothing typed, or a name nobody has", () => {
+    expect(matchCalls("", calls, nameFor)).toEqual([]);
+    expect(matchCalls("   ", calls, nameFor)).toEqual([]);
+    expect(matchCalls("zoe", calls, nameFor)).toEqual([]);
+    expect(matchCalls("💜", calls, nameFor)).toEqual([]);
+  });
+
+  it("leaves the list it was given as it was", () => {
+    const copy = [...calls];
+    matchCalls("sam", calls, nameFor);
+    expect(calls).toEqual(copy);
+  });
+});
+
+describe("callPick (Ctrl+K)", () => {
+  const number = "+15550100142";
+
+  it("never places a call from a search result, even when Pickup could: it shows the call in Calls", () => {
+    expect(callPick({ direction: "missed", number }, "back")).toEqual({ open: "calls", label: "Show in Calls" });
+    expect(callPick({ direction: "missed", number }, "dial")).toEqual({ open: "calls", label: "Show in Calls" });
+    expect(callPick({ direction: "outgoing", number }, "dial")).toEqual({ open: "calls", label: "Show in Calls" });
+  });
+
+  it("opens their conversation when Pickup can't call them", () => {
+    expect(callPick({ direction: "incoming", number }, null)).toEqual({ open: "message", label: "Message" });
+    expect(callPick({ direction: "missed", number }, null)).toEqual({ open: "message", label: "Message" });
+  });
+
+  it("shows a withheld number's call in Calls: there's no one to call or text", () => {
+    expect(callPick({ direction: "missed", number: null }, null)).toEqual({ open: "calls", label: "Show in Calls" });
+  });
+});

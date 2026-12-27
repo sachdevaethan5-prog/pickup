@@ -1,0 +1,107 @@
+/* The gray of the bar and of Windows' taskbar, for everything that hangs from it on the desktop. Flat, with a
+   1 px edge and no shadow. Dark or light as Windows is, whatever Pickup itself is set to. The call's parts are
+   the ones in Pickup's own window, so here they only get other colours, corners and type. `main.frame` is
+   there to win over a component's own styles. */
+main.frame { font-family: "Segoe UI Variable", "Segoe UI Variable Text", "Inter", "Segoe UI", sans-serif; letter-spacing: normal; }
+main.frame .bark {
+  --color-bark: #202021;
+  --edge: #434343;
+  --color-ink: #ffffff;
+  --color-body: #ffffff;
+  --color-muted: #cfcfcf;
+  --off: #6e6e6e;
+  --on-accent: #000000;
+  --color-raised: #2d2d2d;
+  --hover: #343434;
+  --color-hairline: #3c3c3c;
+  --line: #333333;
+  --under: #9a9a9a;
+  --box-on: #1a1a1a;
+  --color-surface-soft: #282828;
+  --color-surface-card: #313131;
+  --color-surface-strong: #3f3f3f;
+  --color-primary-ink: var(--accent);
+  --color-success: #6ccb5f;
+  --color-warning: #fce100;
+  --color-error: #ff6b5e;
+  --color-rec: #ff5f47;
+  --color-answer: #107c10;
+  --color-decline: #c42b1c;
+  border: 1px solid var(--edge);
+  border-top-width: 0;
+  border-radius: 0 0 8px 8px;
+  background: var(--color-bark);
+  box-shadow: none;
+}
+main.frame.light .bark {
+  color-scheme: light;
+  --color-bark: #f3f3f3;
+  --edge: #bdbdbd;
+  --color-ink: #1a1a1a;
+  --color-body: #1a1a1a;
+  --color-muted: #5e5e5e;
+  --off: #929292;
+  --on-accent: #ffffff;
+  --color-raised: #fbfbfb;
+  --hover: #f6f6f6;
+  --color-hairline: #d6d6d6;
+  --line: #e0e0e0;
+  --under: #868686;
+  --box-on: #ffffff;
+  --color-surface-soft: #ebebeb;
+  --color-surface-card: #e5e5e5;
+  --color-surface-strong: #d6d6d6;
+  --color-success: #0f7b0f;
+  --color-warning: #9d5d00;
+  --color-error: #c42b1c;
+  --color-rec: #c42b1c;
+}
+/* Only the first one hangs. */
+main.frame > .bark:not(:first-child, .rim, .ghost), main.frame.floats > .bark { border-top-width: 1px; border-radius: 8px; }
+/* A shape in a shape is only what's in it. */
+main.frame .bark .bark { border: 0; background: none; }
+
+/* One that grows out of another: its ground and edge are this box meanwhile. */
+main.frame > .rim { position: absolute; top: 0; left: 50%; z-index: 0; translate: -50% 0; }
+main.frame > .ghost { position: absolute; top: 0; left: 50%; z-index: 2; translate: -50% 0; pointer-events: none; }
+main.frame.right > .rim, main.frame.right > .ghost { right: 0; left: auto; translate: none; }
+main.frame > .grows, main.frame > .ghost { border-color: transparent !important; background: none !important; }
+
+/* ---- A call ---- */
+/* 400 px with the edge, as the rows are. */
+main.frame > .shape > .bark, main.frame .n-card { width: 398px; }
+main.frame :is(.btn, .btn-secondary, .c-btn) { height: 32px; padding: 0 12px; border: 0; border-radius: 4px; font-size: 14px; font-weight: 400; }
+main.frame .btn-secondary, main.frame .c-secondary { border: 0; background: var(--color-raised); box-shadow: inset 0 0 0 1px var(--color-hairline); color: var(--color-ink); }
+main.frame :is(.btn-secondary, .c-secondary, .pb-txt):hover:enabled { background: var(--hover); }
+main.frame :is(.btn, .btn-secondary, .c-btn):disabled { background: var(--color-surface-soft); box-shadow: none; color: var(--off); opacity: 1; }
+main.frame .c-quiet:hover:enabled { background: var(--color-surface-card); }
+main.frame .c-notch { --rec: var(--color-rec); }
+main.frame .n-row { height: 35px; border-radius: 0 0 7px 7px; font-size: 14px; font-weight: 400; }
+main.frame .n-pair .n-row { border-radius: 0 0 0 7px; }
+/* The row a question comes under. That row never makes the shape wider, or End call would move. */
+main.frame .n-ask .n-pair .n-row { border-radius: 0; }
+main.frame .n-q { width: 0; min-width: 100%; min-height: 46px; padding-top: 7px; border-top-color: var(--line); }
+main.frame.floats .n-row { height: 34px; border-radius: 7px; }
+main.frame.floats .n-pair .n-row { border-radius: 7px 0 0 7px; }
+main.frame .n-row:hover { background: var(--color-surface-soft); }
+main.frame .c-notch .sign, main.frame .strip, main.frame .note-btn, main.frame .c-icon { border-radius: 4px; }
+main.frame button.sign, main.frame .pb-txt { font-size: 14px; font-weight: 400; }
+main.frame .is-rec { background: color-mix(in srgb, var(--color-rec) 22%, var(--color-bark)); }
+main.frame .is-ok { background: color-mix(in srgb, var(--color-success) 16%, var(--color-bark)); }
+main.frame .is-muted { background: color-mix(in srgb, var(--color-warning) 22%, var(--color-bark)); }
+main.frame .pb { border-radius: 4px; color: var(--color-ink); }
+main.frame .pb:disabled { color: var(--off); }
+main.frame .pb-end:enabled { color: #ffffff; }
+main.frame .n-pair .pb-end { border-radius: 4px; }
+main.frame .n-card .av, main.frame #call-name ~ .av { font-weight: 600; }
+main.frame .c-notch .txt > :is(b, span), main.frame .strip.is-rec b { font-size: 14px; line-height: 20px; }
+main.frame .c-notch .txt > span { color: var(--color-muted); }
+main.frame .c-notch .name, main.frame #call-name { font-size: 20px; line-height: 28px; letter-spacing: normal; }
+main.frame .c-notch .detail, main.frame #call-detail { margin-top: 0; font-size: 14px; line-height: 20px; }
+main.frame .place { padding: 0; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--line); }
+main.frame .place button { height: 32px; border-radius: 4px; font-size: 14px; font-weight: 400; }
+main.frame .place button[aria-pressed="true"] { background: var(--color-raised); box-shadow: inset 0 0 0 1px var(--color-hairline); }
+main.frame .note-btn { height: 32px; padding: 0 10px; border: 0; box-shadow: inset 0 0 0 1px var(--color-hairline); }
+main.frame .note-btn:hover { background: var(--hover); }
+/* The reply box shows it with its own line. */
+main.frame .reply input:focus-visible { outline: 0; }

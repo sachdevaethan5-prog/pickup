@@ -1,0 +1,85 @@
+@import "tailwindcss" source(none);
+
+/* Only the page's own files are scanned for classes. */
+@source "./";
+
+/* The phone page wears the desktop's colours (src/style.css), light or dark with the phone. Components use these tokens, never raw colours. */
+@theme {
+  --color-primary: #cf3a24;
+  --color-primary-active: #b32f1b;
+  --color-on-primary: #ffffff;
+
+  --color-bark: #2b1614;
+  --color-bark-edge: #2b1614;
+  --color-canvas: #ffffff;
+  --color-page: #f6f5f4;
+  --color-card: #ffffff;
+  --color-card-strong: #eeedeb;
+  --color-ink: #1d1b1a;
+  --color-body: #3b3836;
+  --color-muted: #6a6562;
+  --color-hairline: #e2e0dd;
+  --color-track: #e0deda;
+
+  --color-success: #2f7d3a;
+  --color-error: #c4262e;
+
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-bark-edge: #6b4842;
+    --color-canvas: #1a1918;
+    --color-page: #1a1918;
+    --color-card: #262423;
+    --color-card-strong: #2e2b2a;
+    --color-ink: #f3f0ee;
+    --color-body: #d7d2ce;
+    --color-muted: #a8a29d;
+    --color-hairline: #35312f;
+    --color-track: #45403e;
+    --color-success: #6cc47a;
+    --color-error: #ff7f7a;
+  }
+}
+
+@layer base {
+  :root {
+    color-scheme: light dark;
+  }
+  body {
+    @apply bg-page font-sans text-body antialiased;
+    font-size: 16px;
+    line-height: 1.5;
+    -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
+/* The notch at the top of Pickup's window, here at the top of the page. */
+@utility notch {
+  background: var(--color-bark);
+  color: #fff4df;
+  border-radius: 0 0 20px 20px;
+  padding-top: env(safe-area-inset-top);
+  box-shadow: 0 0 0 1px var(--color-bark-edge);
+  box-sizing: content-box;
+}
+
+@utility card {
+  @apply rounded-2xl bg-card p-4;
+}
+
+@utility btn {
+  @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-5 text-[16px] leading-none font-medium transition-colors select-none disabled:opacity-50;
+}
+@utility btn-primary {
+  @apply btn bg-primary text-on-primary active:bg-primary-active;
+}
+@utility btn-secondary {
+  @apply btn border border-hairline bg-canvas text-ink active:bg-card-strong;
+}
+@utility btn-sm {
+  @apply min-h-9 rounded-lg px-3.5 text-[15px];
+}

@@ -1,0 +1,4 @@
+{
+  "about": "The shortcuts Settings › Notifications offers for typing the latest code (src/lib/codeFill.ts) and the ones the backend will register (src-tauri/src/code_fill/mod.rs). Both test suites read this file, so the two lists can't drift. First is the default: Ctrl+Alt+V, because Ctrl+Shift+V is paste as plain text in most apps and a global shortcut would take it away from all of them. Someone who chose Ctrl+Shift+V keeps it.",
+  "hotkeys": ["ctrl+alt+v", "ctrl+shift+v", "ctrl+shift+alt+v", "ctrl+alt+c"]
+}

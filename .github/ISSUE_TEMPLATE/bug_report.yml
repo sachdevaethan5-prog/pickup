@@ -1,0 +1,55 @@
+# Pickup opens this form from Settings > About > Report a problem, and fills it in by id (src-tauri/src/report.rs).
+name: Bug report
+description: Something in Pickup does not work the way it should.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Issues are public. Please don't paste real texts, names, phone numbers or codes. Use made-up ones.
+
+        If this is a security problem, use **Security > Report a vulnerability** instead.
+  - type: input
+    id: tug-version
+    attributes:
+      label: Pickup version
+      description: It is under Settings > About.
+      placeholder: "0.1.0"
+    validations:
+      required: true
+  - type: input
+    id: windows-version
+    attributes:
+      label: Windows version
+      description: Press Win+R and type `winver`.
+      placeholder: "Windows 11 25H2 (build 26200)"
+    validations:
+      required: true
+  - type: input
+    id: phone
+    attributes:
+      label: iPhone model and iOS version
+      placeholder: "iPhone 15, iOS 27.1"
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: What you did
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: What happened, and what you expected
+      description: Pictures help. Cover anything personal first.
+    validations:
+      required: true
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Diagnostics
+      description: |
+        In Pickup, go to Settings > About > Diagnostics and click Copy, then paste it here. Pickup takes
+        out names, numbers and texts, but please read it before you post it.
+      render: text

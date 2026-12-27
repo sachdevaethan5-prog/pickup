@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Connect your own CRM | Pickup docs</title>
+<meta name="description" content="Hand your phone calls from Pickup to a program on your own PC: who called, your note and, when you press Record, the recording.">
+<meta name="theme-color" content="#FFF4DF">
+<link rel="canonical" href="https://sachdevaethan5-prog.github.io/pickup/docs/crm.html">
+<link rel="icon" type="image/svg+xml" href="../assets/icon.svg">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Connect your own CRM | Pickup docs">
+<meta property="og:description" content="Hand your phone calls from Pickup to a program on your own PC: who called, your note and, when you press Record, the recording.">
+<meta property="og:url" content="https://sachdevaethan5-prog.github.io/pickup/docs/crm.html">
+<meta property="og:image" content="https://sachdevaethan5-prog.github.io/pickup/assets/social-preview.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="The Pickup logo, a phone with a stem and a leaf, next to the words: Texts, calls and sign-in codes from your iPhone, on Windows.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="../assets/fonts/bricolage-grotesque-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="docs">
+<a class="skip" href="#main">Skip to the page</a>
+
+<header class="notch">
+  <a class="notch-name" href="../" aria-label="Pickup, front page">
+    <img src="../assets/icon.svg" alt="" width="28" height="28">
+    <span>Pickup</span>
+  </a>
+  <nav aria-label="Site">
+    <a class="notch-link" href="./">Docs</a>
+    <a class="notch-get" href="https://github.com/sachdevaethan5-prog/pickup/releases/latest">Download</a>
+  </nav>
+</header>
+
+<div class="shell">
+
+<!-- The page list. Beside the text on a wide screen, one row under the notch on a narrow one. -->
+<nav class="rail" aria-label="Docs pages">
+  <div class="rail-in">
+    <a class="rail-tile" href="./"><strong>Pickup docs</strong><span>Set it up, use it, fix it.</span></a>
+    <div class="rail-list">
+      <div class="rail-group">
+        <p>Start here</p>
+        <ul>
+          <li><a class="rail-link" href="./"><span class="long">Install and pair</span><span class="short">Install</span></a></li>
+        </ul>
+      </div>
+      <div class="rail-group">
+        <p>What it does</p>
+        <ul>
+          <li><a class="rail-link" href="codes.html"><span class="long">Sign-in codes</span><span class="short">Codes</span></a></li>
+          <li><a class="rail-link" href="messages.html"><span class="long">Texts, notifications, files and music</span><span class="short">Texts</span></a></li>
+          <li><a class="rail-link" href="calls.html"><span class="long">Calls on your PC</span><span class="short">Calls</span></a></li>
+          <li><a class="rail-link" href="iphone.html"><span class="long">Your iPhone's screen</span><span class="short">iPhone</span></a></li>
+        </ul>
+      </div>
+      <div class="rail-group">
+        <p>Connect things</p>
+        <ul>
+          <li><a class="rail-link" href="ai.html"><span class="long">Claude and other AI tools</span><span class="short">AI tools</span></a></li>
+          <li><a class="rail-link" href="crm.html" aria-current="page"><span class="long">Your own CRM</span><span class="short">CRM</span></a></li>
+        </ul>
+      </div>
+      <div class="rail-group">
+        <p>Help</p>
+        <ul>
+          <li><a class="rail-link" href="privacy.html"><span class="long">Privacy</span><span class="short">Privacy</span></a></li>
+          <li><a class="rail-link" href="help.html"><span class="long">When something doesn't work</span><span class="short">Help</span></a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<main id="main" class="page">
+  <header class="page-head">
+    <p class="kicker">Connect things</p>
+    <h1>Connect your own CRM</h1>
+    <p class="lede">Pickup can hand each call to a program on your own PC: who it was, your note and, when you press Record, the recording. Your CRM can start a call too.</p>
+  </header>
+
+  <details class="toc-fold">
+    <summary>On this page</summary>
+    <ol>
+        <li><a href="#what">What this is</a></li>
+        <li><a href="#example">Connect the example in 2 minutes</a></li>
+        <li><a href="#lands">What lands in it</a></li>
+        <li><a href="#recording">What gets recorded</a></li>
+        <li><a href="#calling">Call someone from your CRM</a></li>
+        <li><a href="#own">Build your own</a></li>
+    </ol>
+  </details>
+
+  <div class="doc">
+<section id="what" aria-labelledby="h-what">
+<h2 id="h-what">What this is</h2>
+<p>A CRM is a program where you keep the people you deal with. If you have one on your PC, or write a small one, Pickup can tell it who is calling, how the call is going and what became of it. It can also call someone when you click their number there.</p>
+<p>It only works with a program on the same PC. Pickup takes no other address, so calls, names and recordings never go to another computer from Pickup. What your CRM does with them is up to your CRM.</p>
+<aside class="note test">
+  <p class="tag">Not tested yet</p>
+  <p>No real call has been recorded and handed to a CRM yet, and a call started from a CRM has only worked with a made-up phone line. The example below passes its own test with made-up calls.</p>
+</aside>
+</section>
+
+<section id="example" aria-labelledby="h-example">
+<h2 id="h-example">Connect the example in 2 minutes</h2>
+<p>The example is a working CRM in one Python file. You need <a href="https://www.python.org/downloads/">Python</a> 3.9 or later, and nothing else.</p>
+<ol class="steps">
+  <li>
+    <p>Download <a href="https://github.com/sachdevaethan5-prog/pickup/blob/main/examples/local_crm.py"><code>local_crm.py</code></a> into a folder of its own.</p>
+  </li>
+  <li>
+    <p>Open a terminal in that folder and start it:</p>
+    <pre tabindex="0"><code>python local_crm.py</code></pre>
+    <p>It answers with the address to use: <code>http://127.0.0.1:8765</code></p>
+  </li>
+  <li>
+    <p>In Pickup, open <b>Settings</b>, then <b>Calls</b>. Under <b>Your CRM</b>, type that address and press <b>Connect</b>. When it says <b>Connected</b>, you're done.</p>
+  </li>
+  <li>
+    <p>To give it people, put a file called <code>people.csv</code> beside it. One person per line: number, name, company.</p>
+    <pre tabindex="0"><code>(555) 555-0142,Dana Whitlock,Oak Street Dental</code></pre>
+  </li>
+</ol>
+</section>
+
+<section id="lands" aria-labelledby="h-lands">
+<h2 id="h-lands">What lands in it</h2>
+<p>The example makes a folder called <code>calls</code> and puts every call in it.</p>
+<dl class="rows">
+  <div><dt>Every call</dt><dd>One small file with the number, the name, when it started and ended, whether it was answered, and the note you typed during the call.</dd></div>
+  <div><dt>A recorded call</dt><dd>A sound file as well. You are on the left channel and the other person on the right, so a program that writes speech down never has to guess who is talking.</dd></div>
+  <div><dt>While you talk</dt><dd>Every 2 seconds Pickup says how the call is going, so a CRM can show it live.</dd></div>
+</dl>
+<p>Pickup doesn't write calls down or sum them up. That is your CRM's job. If the CRM is closed when a call ends, Pickup keeps the call and hands it over when the CRM is open again.</p>
+</section>
+
+<section id="recording" aria-labelledby="h-recording">
+<h2 id="h-recording">What gets recorded</h2>
+<p>Only the calls you choose. Without a press nothing is recorded, and no AI tool can start a recording.</p>
+<dl class="rows">
+  <div><dt>A call that rings</dt><dd>Press <b>Answer and record</b>. Pickup answers it, brings its sound to the PC and records it, in one press.</dd></div>
+  <div><dt>A call that's running</dt><dd>Press <b>Record</b>. It does the same from there, also when you answered on the iPhone.</dd></div>
+  <div><dt>A call you make</dt><dd>It starts recording when they answer.</dd></div>
+  <div><dt>Someone in your CRM, or a call your CRM started</dt><dd>Pickup asks once when you're both on: <b>Record this call?</b> It records only if you press <b>Record</b>. Without an answer the question goes away after 20 seconds.</dd></div>
+</dl>
+<figure class="tile hangs wide rise">
+  <img src="../assets/desk-record.webp" width="1000" height="280" loading="lazy" alt="A running call with Dana Whitlock at the top of a desktop. Under it the question Record this call?, with the buttons Record and Not now.">
+  <figcaption>From the design. A made-up person.</figcaption>
+</figure>
+<p><b>Record</b> is there when a CRM is connected and <a href="calls.html">calls play on your PC</a>. If the sound can't come to the PC, you talk on the iPhone and Pickup says that it isn't recording.</p>
+<p>Pickup deletes its own copy of a call once your CRM has saved it.</p>
+</section>
+
+<section id="calling" aria-labelledby="h-calling">
+<h2 id="h-calling">Call someone from your CRM</h2>
+<p>A <b>Call</b> button in your CRM can have the iPhone call somebody. Your CRM asks whether you want the sound on this PC or on the iPhone, and Pickup dials at once, without another question. The example has that button.</p>
+<ul class="list">
+  <li>During another call, or for an emergency number, Pickup calls nobody and says so.</li>
+  <li>If the iPhone's line is still connecting, Pickup waits up to 15 seconds for it and then gives up. It never calls later than that.</li>
+  <li>A CRM can also only bring up a number. Pickup then shows a card with that person, and calls when you press <b>Call</b> there.</li>
+</ul>
+</section>
+
+<section id="own" aria-labelledby="h-own">
+<h2 id="h-own">Build your own</h2>
+<p>Any program that answers a few web requests can be the CRM. Every request, every answer, the buttons a CRM can press during a call and the link that starts one are in the <a href="https://github.com/sachdevaethan5-prog/pickup/blob/main/docs/CRM.md">CRM reference on GitHub</a>.</p>
+</section>
+  </div>
+
+  <div>
+  <nav class="turn" aria-label="Before and next">
+  <a class="back" href="ai.html"><span>Before</span><strong>Claude and other AI tools</strong></a>
+  <a class="fwd" href="privacy.html"><span>Next</span><strong>Privacy</strong></a>
+  </nav>
+  <nav class="all-pages" aria-label="All docs pages">
+    <div class="rail-group">
+      <p>Start here</p>
+      <ul>
+        <li><a class="rail-link" href="./"><span class="long">Install and pair</span><span class="short">Install</span></a></li>
+      </ul>
+    </div>
+    <div class="rail-group">
+      <p>What it does</p>
+      <ul>
+        <li><a class="rail-link" href="codes.html"><span class="long">Sign-in codes</span><span class="short">Codes</span></a></li>
+        <li><a class="rail-link" href="messages.html"><span class="long">Texts, notifications, files and music</span><span class="short">Texts</span></a></li>
+        <li><a class="rail-link" href="calls.html"><span class="long">Calls on your PC</span><span class="short">Calls</span></a></li>
+        <li><a class="rail-link" href="iphone.html"><span class="long">Your iPhone's screen</span><span class="short">iPhone</span></a></li>
+      </ul>
+    </div>
+    <div class="rail-group">
+      <p>Connect things</p>
+      <ul>
+        <li><a class="rail-link" href="ai.html"><span class="long">Claude and other AI tools</span><span class="short">AI tools</span></a></li>
+        <li><a class="rail-link" href="crm.html" aria-current="page"><span class="long">Your own CRM</span><span class="short">CRM</span></a></li>
+      </ul>
+    </div>
+    <div class="rail-group">
+      <p>Help</p>
+      <ul>
+        <li><a class="rail-link" href="privacy.html"><span class="long">Privacy</span><span class="short">Privacy</span></a></li>
+        <li><a class="rail-link" href="help.html"><span class="long">When something doesn't work</span><span class="short">Help</span></a></li>
+      </ul>
+    </div>
+  </nav>
+  </div>
+
+  <nav class="toc" aria-label="On this page">
+    <p>On this page</p>
+    <div class="toc-list">
+      <span class="toc-mark"></span>
+      <ol>
+        <li><a href="#what">What this is</a></li>
+        <li><a href="#example">Connect the example in 2 minutes</a></li>
+        <li><a href="#lands">What lands in it</a></li>
+        <li><a href="#recording">What gets recorded</a></li>
+        <li><a href="#calling">Call someone from your CRM</a></li>
+        <li><a href="#own">Build your own</a></li>
+      </ol>
+    </div>
+  </nav>
+</main>
+
+</div>
+
+<footer class="foot on-bark">
+  <div class="wrap foot-grid">
+    <p class="foot-name"><img src="../assets/icon.svg" alt="" width="32" height="32"> Pickup</p>
+    <p>Made by Ethan Sachdeva. <a href="https://github.com/sachdevaethan5-prog/pickup">GitHub</a></p>
+    <p>Built on <a href="https://github.com/Davenee12/tug">Tug</a>, MIT licensed.</p>
+    <p class="small">iPhone, iMessage, Windows, Phone Link, Duo and the other names on this page belong to their owners. Pickup is not made or approved by Apple, Microsoft, Duo or Anthropic.</p>
+  </div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,43 @@
+{
+  "name": "pickup",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Your iPhone's messages, calls and sign-in codes on Windows",
+  "author": "Ethan Sachdeva",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vue-tsc --noEmit && vite build && vite build --config vite.tugboat.config.ts",
+    "build:tugboat": "vite build --config vite.tugboat.config.ts",
+    "dev:tugboat": "vite --config vite.tugboat.config.ts",
+    "preview": "vite preview",
+    "tauri": "tauri",
+    "build:release": "node scripts/remap-paths.mjs node scripts/build-cli.mjs --release && node scripts/remap-paths.mjs tauri build",
+    "release": "npm run check && npm run build:release && node scripts/release.mjs",
+    "check": "npm run build:tugboat && vue-tsc --noEmit && vitest run --dir src && node --test \"{scripts,extension/test}/*.test.mjs\" && cargo fmt --manifest-path src-tauri/Cargo.toml --all --check && cargo clippy --manifest-path src-tauri/Cargo.toml --workspace --all-targets -- -D warnings && cargo test --manifest-path src-tauri/Cargo.toml --workspace",
+    "test": "vitest run --dir src",
+    "build:cli": "node scripts/build-cli.mjs"
+  },
+  "dependencies": {
+    "@fontsource/inter": "^5.3.0",
+    "@fontsource/jetbrains-mono": "^5.3.0",
+    "@noble/ciphers": "^2.4.0",
+    "@noble/hashes": "^2.4.0",
+    "@tauri-apps/api": "^2",
+    "lucide-vue-next": "^1.0.0",
+    "pinia": "^4.1.0",
+    "vue": "^3.5.44"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.3",
+    "@tauri-apps/cli": "^2",
+    "@types/node": "^26.6.5",
+    "@vitejs/plugin-vue": "^6.0.10",
+    "tailwindcss": "^4.3.3",
+    "typescript": "~6.0.3",
+    "vite": "^8.3.5",
+    "vitest": "^5.0.5",
+    "vue-tsc": "^3.3.13"
+  }
+}

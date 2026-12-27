@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy | Pickup docs</title>
+<meta name="description" content="What Pickup keeps on your PC and the few things that go online. No server, no account, no tracking.">
+<meta name="theme-color" content="#FFF4DF">
+<link rel="canonical" href="https://sachdevaethan5-prog.github.io/pickup/docs/privacy.html">
+<link rel="icon" type="image/svg+xml" href="../assets/icon.svg">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Privacy | Pickup docs">
+<meta property="og:description" content="What Pickup keeps on your PC and the few things that go online. No server, no account, no tracking.">
+<meta property="og:url" content="https://sachdevaethan5-prog.github.io/pickup/docs/privacy.html">
+<meta property="og:image" content="https://sachdevaethan5-prog.github.io/pickup/assets/social-preview.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="The Pickup logo, a phone with a stem and a leaf, next to the words: Texts, calls and sign-in codes from your iPhone, on Windows.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="../assets/fonts/bricolage-grotesque-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="docs">
+<a class="skip" href="#main">Skip to the page</a>
+
+<header class="notch">
+  <a class="notch-name" href="../" aria-label="Pickup, front page">
+    <img src="../assets/icon.svg" alt="" width="28" height="28">
+    <span>Pickup</span>
+  </a>
+  <nav aria-label="Site">
+    <a class="notch-link" href="./">Docs</a>
+    <a class="notch-get" href="https://github.com/sachdevaethan5-prog/pickup/releases/latest">Download</a>
+  </nav>
+</header>
+
+<div class="shell">
+
+<!-- The page list. Beside the text on a wide screen, one row under the notch on a narrow one. -->
+<nav class="rail" aria-label="Docs pages">
+  <div class="rail-in">
+    <a class="rail-tile" href="./"><strong>Pickup docs</strong><span>Set it up, use it, fix it.</span></a>
+    <div class="rail-list">
+      <div class="rail-group">
+        <p>Start here</p>
+        <ul>
+          <li><a class="rail-link" href="./"><span class="long">Install and pair</span><span class="short">Install</span></a></li>
+        </ul>
+      </div>
+      <div class="rail-group">
+        <p>What it does</p>
+        <ul>
+          <li><a class="rail-link" href="codes.html"><span class="long">Sign-in codes</span><span class="short">Codes</span></a></li>
+          <li><a class="rail-link" href="messages.html"><span class="long">Texts, notifications, files and music</span><span class="short">Texts</span></a></li>
+          <li><a class="rail-link" href="calls.html"><span class="long">Calls on your PC</span><span class="short">Calls</span></a></li>
+          <li><a class="rail-link" href="iphone.html"><span class="long">Your iPhone's screen</span><span class="short">iPhone</span></a></li>
+        </ul>
+      </div>
+      <div class="rail-group">
+        <p>Connect things</p>
+        <ul>
+          <li><a class="rail-link" href="ai.html"><span class="long">Claude and other AI tools</span><span class="short">AI tools</span></a></li>
+          <li><a class="rail-link" href="crm.html"><span class="long">Your own CRM</span><span class="short">CRM</span></a></li>
+        </ul>
+      </div>
+      <div class="rail-group">
+        <p>Help</p>
+        <ul>
+          <li><a class="rail-link" href="privacy.html" aria-current="page"><span class="long">Privacy</span><span class="short">Privacy</span></a></li>
+          <li><a class="rail-link" href="help.html"><span class="long">When something doesn't work</span><span class="short">Help</span></a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<main id="main" class="page">
+  <header class="page-head">
+    <p class="kicker">Help</p>
+    <h1>Privacy</h1>
+    <p class="lede">No server, no account, no tracking. Your history is a file on your PC.</p>
+  </header>
+
+  <details class="toc-fold">
+    <summary>On this page</summary>
+    <ol>
+        <li><a href="#stays">What stays on your PC</a></li>
+        <li><a href="#online">What goes online</a></li>
+        <li><a href="#delete">Delete it</a></li>
+        <li><a href="#policy">The full policy</a></li>
+    </ol>
+  </details>
+
+  <div class="doc">
+<section id="stays" aria-labelledby="h-stays">
+<h2 id="h-stays">What stays on your PC</h2>
+<dl class="rows">
+  <div><dt>Texts, calls, notifications and contacts</dt><dd>In a database in your Windows profile: <code>%APPDATA%\io.github.sachdevaethan5-prog.pickup</code></dd></div>
+  <div><dt>Files from Drop</dt><dd>In <b>Pictures</b>, in the folder <b>Wi-Fi Drop</b>.</dd></div>
+  <div><dt>Authenticator keys</dt><dd>In one file, encrypted by Windows for your account on this PC.</dd></div>
+  <div><dt>What Pickup reads from the phone's screen</dt><dd>Not kept.</dd></div>
+  <div><dt>Calls handed to your CRM</dt><dd>Only to a program on this PC. Pickup takes no other address. A call is recorded only when you press <b>Record</b>, and Pickup deletes its copy once your CRM has saved it.</dd></div>
+  <div><dt>Logs</dt><dd>Connection events and errors. Never the words of a text or a name.</dd></div>
+</dl>
+<p>Nothing is sent to the people who make Pickup. There are no analytics and no crash reports.</p>
+</section>
+
+<section id="online" aria-labelledby="h-online">
+<h2 id="h-online">What goes online</h2>
+<p>Each of these only happens for a feature you use.</p>
+<dl class="rows">
+  <div><dt>App icons</dt><dd>Apple's public App Store gets the app's ID, once per app. There is a switch under <b>Settings</b>, <b>Privacy</b>.</dd></div>
+  <div><dt>Album art</dt><dd>Apple's music catalog gets the artist and album name. It has a switch in the same place.</dd></div>
+  <div><dt>Voice typing</dt><dd>Off until you turn it on. Two of its three engines download a speech model once from Hugging Face. Your voice never leaves the PC.</dd></div>
+  <div><dt>The iPhone's screen</dt><dd>Once you set it up, Apple signs its screen tools for your iPhone, and gets the phone's chip and ID for that. Nothing that's on the screen.</dd></div>
+  <div><dt>Updates</dt><dd>Pickup updates itself. The check asks GitHub for the newest version and nothing else.</dd></div>
+  <div><dt>AI tools</dt><dd>What a tool reads through Pickup goes to the company that runs that tool. It's off until you <a href="ai.html">turn it on</a>.</dd></div>
+</dl>
+</section>
+
+<section id="delete" aria-labelledby="h-delete">
+<h2 id="h-delete">Delete it</h2>
+<ul class="list">
+  <li><b>Settings</b>, <b>Privacy</b>, <b>Clear history</b> deletes the texts, calls and notifications Pickup saved. The iPhone keeps its own.</li>
+  <li>To remove everything, uninstall Pickup and delete its two folders: <code>%APPDATA%\io.github.sachdevaethan5-prog.pickup</code> and <code>%LOCALAPPDATA%\io.github.sachdevaethan5-prog.pickup</code></li>
+  <li>To make the iPhone forget this PC, open <b>Settings</b>, <b>Bluetooth</b> on the phone, tap the info button next to the PC and choose <b>Forget This Device</b>.</li>
+</ul>
+</section>
+
+<section id="policy" aria-labelledby="h-policy">
+<h2 id="h-policy">The full policy</h2>
+<p>Every folder and every request, in detail, is in the <a href="https://github.com/sachdevaethan5-prog/pickup/blob/main/docs/PRIVACY.md">privacy policy on GitHub</a>.</p>
+</section>
+  </div>
+
+  <div>
+  <nav class="turn" aria-label="Before and next">
+  <a class="back" href="crm.html"><span>Before</span><strong>Your own CRM</strong></a>
+  <a class="fwd" href="help.html"><span>Next</span><strong>When something doesn't work</strong></a>
+  </nav>
+  <nav class="all-pages" aria-label="All docs pages">
+    <div class="rail-group">
+      <p>Start here</p>
+      <ul>
+        <li><a class="rail-link" href="./"><span class="long">Install and pair</span><span class="short">Install</span></a></li>
+      </ul>
+    </div>
+    <div class="rail-group">
+      <p>What it does</p>
+      <ul>
+        <li><a class="rail-link" href="codes.html"><span class="long">Sign-in codes</span><span class="short">Codes</span></a></li>
+        <li><a class="rail-link" href="messages.html"><span class="long">Texts, notifications, files and music</span><span class="short">Texts</span></a></li>
+        <li><a class="rail-link" href="calls.html"><span class="long">Calls on your PC</span><span class="short">Calls</span></a></li>
+        <li><a class="rail-link" href="iphone.html"><span class="long">Your iPhone's screen</span><span class="short">iPhone</span></a></li>
+      </ul>
+    </div>
+    <div class="rail-group">
+      <p>Connect things</p>
+      <ul>
+        <li><a class="rail-link" href="ai.html"><span class="long">Claude and other AI tools</span><span class="short">AI tools</span></a></li>
+        <li><a class="rail-link" href="crm.html"><span class="long">Your own CRM</span><span class="short">CRM</span></a></li>
+      </ul>
+    </div>
+    <div class="rail-group">
+      <p>Help</p>
+      <ul>
+        <li><a class="rail-link" href="privacy.html" aria-current="page"><span class="long">Privacy</span><span class="short">Privacy</span></a></li>
+        <li><a class="rail-link" href="help.html"><span class="long">When something doesn't work</span><span class="short">Help</span></a></li>
+      </ul>
+    </div>
+  </nav>
+  </div>
+
+  <nav class="toc" aria-label="On this page">
+    <p>On this page</p>
+    <div class="toc-list">
+      <span class="toc-mark"></span>
+      <ol>
+        <li><a href="#stays">What stays on your PC</a></li>
+        <li><a href="#online">What goes online</a></li>
+        <li><a href="#delete">Delete it</a></li>
+        <li><a href="#policy">The full policy</a></li>
+      </ol>
+    </div>
+  </nav>
+</main>
+
+</div>
+
+<footer class="foot on-bark">
+  <div class="wrap foot-grid">
+    <p class="foot-name"><img src="../assets/icon.svg" alt="" width="32" height="32"> Pickup</p>
+    <p>Made by Ethan Sachdeva. <a href="https://github.com/sachdevaethan5-prog/pickup">GitHub</a></p>
+    <p>Built on <a href="https://github.com/Davenee12/tug">Tug</a>, MIT licensed.</p>
+    <p class="small">iPhone, iMessage, Windows, Phone Link, Duo and the other names on this page belong to their owners. Pickup is not made or approved by Apple, Microsoft, Duo or Anthropic.</p>
+  </div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,22 @@
+name: Idea
+description: Something Pickup should do.
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Pickup can only do what an iPhone allows without an app on it. docs/FEATURES.md lists what that rules
+        out, under "What iPhone doesn't allow".
+  - type: textarea
+    id: problem
+    attributes:
+      label: What gets in your way today
+      placeholder: "When a text arrives while I'm in a full-screen app, I ..."
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What Pickup should do
+    validations:
+      required: true

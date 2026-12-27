@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calls on your PC | Pickup docs</title>
+<meta name="description" content="Answer iPhone calls on your Windows PC and talk through its speakers and microphone, with one switch to move a call back to the phone.">
+<meta name="theme-color" content="#FFF4DF">
+<link rel="canonical" href="https://sachdevaethan5-prog.github.io/pickup/docs/calls.html">
+<link rel="icon" type="image/svg+xml" href="../assets/icon.svg">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Calls on your PC | Pickup docs">
+<meta property="og:description" content="Answer iPhone calls on your Windows PC and talk through its speakers and microphone, with one switch to move a call back to the phone.">
+<meta property="og:url" content="https://sachdevaethan5-prog.github.io/pickup/docs/calls.html">
+<meta property="og:image" content="https://sachdevaethan5-prog.github.io/pickup/assets/social-preview.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="The Pickup logo, a phone with a stem and a leaf, next to the words: Texts, calls and sign-in codes from your iPhone, on Windows.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="../assets/fonts/bricolage-grotesque-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="docs">
+<a class="skip" href="#main">Skip to the page</a>
+
+<header class="notch">
+  <a class="notch-name" href="../" aria-label="Pickup, front page">
+    <img src="../assets/icon.svg" alt="" width="28" height="28">
+    <span>Pickup</span>
+  </a>
+  <nav aria-label="Site">
+    <a class="notch-link" href="./">Docs</a>
+    <a class="notch-get" href="https://github.com/sachdevaethan5-prog/pickup/releases/latest">Download</a>
+  </nav>
+</header>
+
+<div class="shell">
+
+<!-- The page list. Beside the text on a wide screen, one row under the notch on a narrow one. -->
+<nav class="rail" aria-label="Docs pages">
+  <div class="rail-in">
+    <a class="rail-tile" href="./"><strong>Pickup docs</strong><span>Set it up, use it, fix it.</span></a>
+    <div class="rail-list">
+      <div class="rail-group">
+        <p>Start here</p>
+        <ul>
+          <li><a class="rail-link" href="./"><span class="long">Install and pair</span><span class="short">Install</span></a></li>
+        </ul>
+      </div>
+      <div class="rail-group">
+        <p>What it does</p>
+        <ul>
+          <li><a class="rail-link" href="codes.html"><span class="long">Sign-in codes</span><span class="short">Codes</span></a></li>
+          <li><a class="rail-link" href="messages.html"><span class="long">Texts, notifications, files and music</span><span class="short">Texts</span></a></li>
+          <li><a class="rail-link" href="calls.html" aria-current="page"><span class="long">Calls on your PC</span><span class="short">Calls</span></a></li>
+          <li><a class="rail-link" href="iphone.html"><span class="long">Your iPhone's screen</span><span class="short">iPhone</span></a></li>
+        </ul>
+      </div>
+      <div class="rail-group">
+        <p>Connect things</p>
+        <ul>
+          <li><a class="rail-link" href="ai.html"><span class="long">Claude and other AI tools</span><span class="short">AI tools</span></a></li>
+          <li><a class="rail-link" href="crm.html"><span class="long">Your own CRM</span><span class="short">CRM</span></a></li>
+        </ul>
+      </div>
+      <div class="rail-group">
+        <p>Help</p>
+        <ul>
+          <li><a class="rail-link" href="privacy.html"><span class="long">Privacy</span><span class="short">Privacy</span></a></li>
+          <li><a class="rail-link" href="help.html"><span class="long">When something doesn't work</span><span class="short">Help</span></a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<main id="main" class="page">
+  <header class="page-head">
+    <p class="kicker">What it does</p>
+    <h1>Calls on your PC</h1>
+    <p class="lede">Answer on the PC and talk through its speakers and microphone. One switch moves the call back to your iPhone.</p>
+  </header>
+
+  <details class="toc-fold">
+    <summary>On this page</summary>
+    <ol>
+        <li><a href="#on-pc">Put the call on your PC</a></li>
+        <li><a href="#during">During a call</a></li>
+        <li><a href="#without">Without the setup</a></li>
+        <li><a href="#limits">Limits</a></li>
+    </ol>
+  </details>
+
+  <div class="doc">
+<section id="on-pc" aria-labelledby="h-on-pc">
+<h2 id="h-on-pc">Put the call on your PC</h2>
+<p>With a small helper program, the call itself plays on the PC: you hear the other person from its speakers and talk into its microphone. You can answer, decline, mute, hang up and dial from Pickup.</p>
+<h3>Before you start</h3>
+<ul class="list">
+  <li><b>Windows 11.</b> It doesn't work on anything older.</li>
+  <li><b>Remove Phone Link from the PC.</b> Windows gives the phone's line to one app. Phone Link has to be removed, and nothing else is proven to be enough.</li>
+  <li><b>Check one Windows update.</b> After update KB5135566 from December 2026, no app can carry an iPhone's call. Microsoft fixed it in <a href="https://support.microsoft.com/help/5143899">KB5143899</a>. That one is an optional update, so Windows doesn't install it by itself. After you install it, restart the PC.</li>
+</ul>
+<h3>Turn it on</h3>
+<ol class="steps">
+  <li><p>In Pickup, open <b>Settings</b>, then <b>Calls</b>, and press <b>Set up</b>.</p></li>
+  <li><p>Press <b>Install Pickup Calls</b>.</p></li>
+  <li><p>Press <b>Yes</b> in Windows' box. Windows may call the publisher unknown.</p></li>
+</ol>
+<figure class="tile hangs wide rise">
+  <img src="../assets/desk-call.webp" width="1000" height="380" loading="lazy" alt="A call from Dana Whitlock at the top of a desktop, with the buttons Decline, Answer on this PC and Answer and record.">
+  <figcaption>From the design. A made-up person. Answer and record is only there with <a href="crm.html">your own CRM</a> connected.</figcaption>
+</figure>
+<aside class="note">
+  <h3>Why a second program</h3>
+  <p>Windows gives a phone call's sound only to an app that is installed as a Windows package, and only to one such app per phone. Pickup isn't installed that way, so the call's sound goes through a small program that is. It comes with Pickup and is called <b>Pickup Calls</b>.</p>
+  <p>Windows asks again each time Pickup Calls gets an update.</p>
+</aside>
+<aside class="note test">
+  <p class="tag">Not tested yet</p>
+  <p>A real call has played on the PC with sound both ways. Answering, muting and hanging up from the PC have not been checked one by one. Dialing, calling back and recording a call have not been seen working with a real phone.</p>
+</aside>
+</section>
+
+<section id="during" aria-labelledby="h-during">
+<h2 id="h-during">During a call</h2>
+<p>The call sits at the top of your screen and says who you're talking to and for how long. Open it for the switch that says where the call is.</p>
+<dl class="rows">
+  <div><dt>This PC or iPhone</dt><dd>Press <b>iPhone</b> to carry on with the phone at your ear. Press <b>This PC</b> to bring the call back.</dd></div>
+  <div><dt>Mute</dt><dd>It says <b>Muted</b> while they can't hear you. While the call is on the iPhone, mute it there.</dd></div>
+  <div><dt>End call</dt><dd>Hangs up.</dd></div>
+  <div><dt>Record</dt><dd>Only there with <a href="crm.html#recording">your own CRM</a> connected. Nothing is recorded without that press.</dd></div>
+</dl>
+<h3>When a call comes to the PC</h3>
+<p>Only when you ask for it: press <b>Answer</b> or <b>Record</b> in Pickup, use the switch, or choose the PC on the iPhone. Every other call stays on the phone.</p>
+</section>
+
+<section id="without" aria-labelledby="h-without">
+<h2 id="h-without">Without the setup</h2>
+<p>When your iPhone rings, a card drops from the top of Pickup with who it is, <b>Decline</b> and <b>Answer</b>. You then talk on the iPhone. <b>Enter</b> answers, and <b>Esc</b> hides the card while the phone keeps ringing.</p>
+<p>The <b>Calls</b> page is the iPhone's own list of recent calls, with a filter for missed ones and a button to call back. It needs <b>Sync Contacts</b> switched on, from <a href="./">pairing</a>.</p>
+<figure class="shot rise">
+  <picture>
+    <source media="(max-width: 760px)" srcset="../assets/calls-phone.webp?v=2" width="966" height="1280">
+    <img src="../assets/calls.webp?v=2" width="2360" height="1520" loading="lazy" alt="Pickup's Calls page: recent calls grouped by day, missed ones in red, each with a button to call back.">
+  </picture>
+  <figcaption>Made-up people and numbers.</figcaption>
+</figure>
+</section>
+
+<section id="limits" aria-labelledby="h-limits">
+<h2 id="h-limits">Limits</h2>
+<aside class="note">
+  <ul class="list">
+    <li><b>A Bluetooth headset on the PC.</b> While one is connected, Windows keeps calls on the phone. Other projects report this, and it has not been tried with Pickup.</li>
+    <li><b>FaceTime and other apps' calls.</b> Pickup can only carry the iPhone's own phone calls.</li>
+  </ul>
+</aside>
+</section>
+  </div>
+
+  <div>
+  <nav class="turn" aria-label="Before and next">
+  <a class="back" href="messages.html"><span>Before</span><strong>Texts, notifications, files and music</strong></a>
+  <a class="fwd" href="iphone.html"><span>Next</span><strong>Your iPhone's screen</strong></a>
+  </nav>
+  <nav class="all-pages" aria-label="All docs pages">
+    <div class="rail-group">
+      <p>Start here</p>
+      <ul>
+        <li><a class="rail-link" href="./"><span class="long">Install and pair</span><span class="short">Install</span></a></li>
+      </ul>
+    </div>
+    <div class="rail-group">
+      <p>What it does</p>
+      <ul>
+        <li><a class="rail-link" href="codes.html"><span class="long">Sign-in codes</span><span class="short">Codes</span></a></li>
+        <li><a class="rail-link" href="messages.html"><span class="long">Texts, notifications, files and music</span><span class="short">Texts</span></a></li>
+        <li><a class="rail-link" href="calls.html" aria-current="page"><span class="long">Calls on your PC</span><span class="short">Calls</span></a></li>
+        <li><a class="rail-link" href="iphone.html"><span class="long">Your iPhone's screen</span><span class="short">iPhone</span></a></li>
+      </ul>
+    </div>
+    <div class="rail-group">
+      <p>Connect things</p>
+      <ul>
+        <li><a class="rail-link" href="ai.html"><span class="long">Claude and other AI tools</span><span class="short">AI tools</span></a></li>
+        <li><a class="rail-link" href="crm.html"><span class="long">Your own CRM</span><span class="short">CRM</span></a></li>
+      </ul>
+    </div>
+    <div class="rail-group">
+      <p>Help</p>
+      <ul>
+        <li><a class="rail-link" href="privacy.html"><span class="long">Privacy</span><span class="short">Privacy</span></a></li>
+        <li><a class="rail-link" href="help.html"><span class="long">When something doesn't work</span><span class="short">Help</span></a></li>
+      </ul>
+    </div>
+  </nav>
+  </div>
+
+  <nav class="toc" aria-label="On this page">
+    <p>On this page</p>
+    <div class="toc-list">
+      <span class="toc-mark"></span>
+      <ol>
+        <li><a href="#on-pc">Put the call on your PC</a></li>
+        <li><a href="#during">During a call</a></li>
+        <li><a href="#without">Without the setup</a></li>
+        <li><a href="#limits">Limits</a></li>
+      </ol>
+    </div>
+  </nav>
+</main>
+
+</div>
+
+<footer class="foot on-bark">
+  <div class="wrap foot-grid">
+    <p class="foot-name"><img src="../assets/icon.svg" alt="" width="32" height="32"> Pickup</p>
+    <p>Made by Ethan Sachdeva. <a href="https://github.com/sachdevaethan5-prog/pickup">GitHub</a></p>
+    <p>Built on <a href="https://github.com/Davenee12/tug">Tug</a>, MIT licensed.</p>
+    <p class="small">iPhone, iMessage, Windows, Phone Link, Duo and the other names on this page belong to their owners. Pickup is not made or approved by Apple, Microsoft, Duo or Anthropic.</p>
+  </div>
+</footer>
+</body>
+</html>
