@@ -1,6 +1,6 @@
 [package]
 name = "tug-cli"
-version = "0.1.0"
+version = "0.1.1"
 description = "The pickup command and MCP server, which talk to the running Pickup app over its local bridge"
 authors = ["Ethan Sachdeva", "tug contributors"]
 license = "MIT"

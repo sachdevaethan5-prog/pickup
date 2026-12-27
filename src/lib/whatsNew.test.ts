@@ -96,11 +96,11 @@ describe("RELEASE_NOTES content", () => {
     }
   });
 
-  it("gives every release a title and 3–6 highlights", () => {
+  it("gives every release a title and 1 to 6 highlights", () => {
     for (const note of RELEASE_NOTES) {
       expect(isVersion(note.version)).toBe(true);
       expect(note.title.length).toBeGreaterThan(0);
-      expect(note.highlights.length).toBeGreaterThanOrEqual(3);
+      expect(note.highlights.length).toBeGreaterThanOrEqual(1);
       expect(note.highlights.length).toBeLessThanOrEqual(6);
     }
   });

@@ -25,6 +25,7 @@ ignore = [
   # rsa 0.9 can leak a private key through timing. Pickup never makes or uses an RSA key: the crate comes
   # in with idevice (pairing the phone without a cable), which has it for pairing over the cable, a part
   # Pickup doesn't use. Remove this when idevice moves to rsa 0.10.
+  { id = "RUSTSEC-2026-0620", reason = "curve25519-dalek 4 only via idevice, which can't take 5 yet; the bug needs the avx512 backend, a build switch of nightly Rust that Pickup doesn't use" },
   { id = "RUSTSEC-2023-0071", reason = "only via idevice, whose RSA part Pickup never runs" },
 ]
 

@@ -13,12 +13,19 @@ export interface ReleaseNote {
   version: string;
   /** One friendly line summarising the release. */
   title: string;
-  /** 3–6 short bullets, each a thing the person can now do. */
+  /** 1 to 6 short bullets, each a thing the person can now do. */
   highlights: string[];
 }
 
 /** Newest first. The first entry's version is the one that ships next. */
 export const RELEASE_NOTES: ReleaseNote[] = [
+  {
+    version: "0.1.1",
+    title: "A small fix",
+    highlights: [
+      "A part that reads data is newer. The old one could be made to crash Pickup. Nothing of yours could get out.",
+    ],
+  },
   {
     version: "0.1.0",
     title: "Your iPhone, picked up",

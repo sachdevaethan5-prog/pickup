@@ -1,7 +1,7 @@
 {
   "name": "pickup",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Your iPhone's messages, calls and sign-in codes on Windows",
   "author": "Ethan Sachdeva",
   "license": "MIT",

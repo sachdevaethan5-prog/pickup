@@ -1,6 +1,6 @@
 # What Pickup can do
 
-Everything in Pickup 0.1.0, screen by screen. It needs **no app on the phone**: it uses what iOS
+Everything in Pickup 0.1, screen by screen. It needs **no app on the phone**: it uses what iOS
 shares with any Bluetooth accessory, like a smartwatch or a car kit. The limits that come from that
 are at the end, in [What iPhone doesn't allow](#what-iphone-doesnt-allow). What hasn't been seen
 working with a real iPhone yet is in the [README](../README.md#not-tested-yet).

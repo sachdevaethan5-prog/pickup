@@ -290,8 +290,8 @@ something off the PC (a text, files to the phone) always stop at a confirmation 
 window. An AI tool can be fooled into *asking*; it can't send without the person.
 
 **Supply chain.** Rust dependencies are checked by `cargo-deny` (advisories, licences, crates.io
-only), production npm dependencies by `npm audit`, the code by CodeQL, and Dependabot keeps
-both lockfiles current. CI actions from third parties are pinned to commit SHAs.
+only), production npm dependencies by `npm audit`, the code by CodeQL, and Dependabot
+warns when one of them turns out to have a hole. CI actions from third parties are pinned to commit SHAs.
 
 **Release builds.** The owner builds each release on their own PC with one command (`npm run release`),
 after the same tests anyone can run. It takes this PC's folder names out of the programs, stops if one is
