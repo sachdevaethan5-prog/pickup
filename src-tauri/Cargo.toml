@@ -198,7 +198,7 @@ windows = { version = "0.62", features = [
 ] }
 windows-collections = "0.3"
 # Points and transforms for Direct2D (bar/draw.rs). Already in the tree through `windows`.
-windows-numerics = "0.3"
+windows-numerics = "0.101"
 # What `windows`' own `implement` macro writes code against (authenticator/watch.rs). Already in the
 # tree through `windows`.
 windows-core = "0.62"
