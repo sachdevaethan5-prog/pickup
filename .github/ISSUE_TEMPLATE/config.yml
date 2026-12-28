@@ -4,5 +4,5 @@ contact_links:
     url: https://github.com/sachdevaethan5-prog/pickup/security/advisories/new
     about: Please report security problems privately, never in a public issue.
   - name: How to set up and use Pickup
-    url: https://sachdevaethan5-prog.github.io/pickup/docs/
+    url: https://pickup.barelyworks.fyi/docs/
     about: The docs, with what to do when something doesn't work.

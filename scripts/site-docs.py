@@ -1,7 +1,7 @@
 # Writes the nine docs pages into site/docs/ from one shared frame. Run once, then the pages are plain HTML.
 import sys, html, os
 OUT = sys.argv[1]
-BASE = "https://sachdevaethan5-prog.github.io/pickup/"
+BASE = "https://pickup.barelyworks.fyi/"
 REPO = "https://github.com/sachdevaethan5-prog/pickup"
 GET = REPO + "/releases/latest"
 

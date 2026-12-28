@@ -189,7 +189,7 @@ If it's someone in your CRM, or your CRM started the call, Pickup asks once when
 call?** Without an answer the question goes away after 20 seconds, and nothing is recorded.
 
 **Record** is there when a CRM is connected and [calls play on your
-PC](https://sachdevaethan5-prog.github.io/pickup/docs/calls.html). If the sound can't come to the PC, you talk on
+PC](https://pickup.barelyworks.fyi/docs/calls.html). If the sound can't come to the PC, you talk on
 the iPhone and Pickup says that it isn't recording.
 
 ## Start the CRM together with a call

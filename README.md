@@ -10,7 +10,7 @@ calls play on the PC, and Claude can read a conversation when you ask it to.
 
 It is free and open source. There is no account, no server and nothing to install on the phone.
 
-[How to set it up and use it](https://sachdevaethan5-prog.github.io/pickup/docs/)
+[How to set it up and use it](https://pickup.barelyworks.fyi/docs/)
 
 <img src="site/assets/app.webp" alt="Pickup's main window: the phone on the left, the conversations next to it, and a sign-in code at the top" width="840">
 
@@ -129,7 +129,7 @@ This is a changed version of [minpeter's agent-iphone](https://github.com/minpet
 the **iPhone** page and the quick way to read a long conversation need it. The rest works with the original too.
 
 **Settings > AI tools > Phone screen** shows which steps are done and what to do next. The
-[docs](https://sachdevaethan5-prog.github.io/pickup/docs/) go through them one by one.
+[docs](https://pickup.barelyworks.fyi/docs/) go through them one by one.
 
 ## What you need
 

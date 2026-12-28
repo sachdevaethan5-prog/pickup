@@ -1,5 +1,6 @@
 # Publishes Pickup's page (site/, plain HTML and CSS) to GitHub Pages at
 # https://sachdevaethan5-prog.github.io/pickup/ whenever a change to it lands on main.
+# Its main address, https://pickup.barelyworks.fyi/, shows the same pages.
 # Needs Pages turned on once by the owner: Settings › Pages › Source: GitHub Actions.
 name: pages
 
