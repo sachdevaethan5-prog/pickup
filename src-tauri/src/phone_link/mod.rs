@@ -1249,6 +1249,7 @@ pub mod tests {
             &tap,
             Some(&shown),
             false,
+            false,
             || Ok(()),
             |ask, shot| {
                 said = Some(ask);
@@ -1270,7 +1271,7 @@ pub mod tests {
 
         // It's in Settings, so even going home waits for a click, and gets none here.
         let no = |_, _| async { Ok(Resolution::Declined) };
-        let home = steps::run(&link, &[PhoneAction::Home], None, false, || Ok(()), no)
+        let home = steps::run(&link, &[PhoneAction::Home], None, false, false, || Ok(()), no)
             .await
             .unwrap();
         assert_eq!(home.outcome, PhoneOutcome::Declined);

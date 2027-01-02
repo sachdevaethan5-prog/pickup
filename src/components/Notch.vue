@@ -144,14 +144,16 @@ watch(shape, async (to, was) => {
 </script>
 
 <template>
-  <div class="pointer-events-none fixed inset-x-0 top-0 z-40 flex justify-center">
+  <!-- In a narrow window it hangs between the rail and the top strip's buttons. A call is wider
+       than that room, and has the middle of the window as before. -->
+  <div :class="['pointer-events-none fixed inset-x-0 top-0 z-40 flex justify-center', v.state !== 'call' && 'max-two:right-[92px] max-two:left-16']">
     <p class="sr-only" role="status">{{ spoken }}</p>
     <Transition enter-active-class="animate-hang-in" leave-active-class="animate-hang-out">
       <section
         v-if="state !== 'rest'"
         ref="root"
         aria-label="Happening on your iPhone"
-        :class="['bark hang pointer-events-auto max-w-[440px]', tug.previewsHidden && 'previews-hidden']"
+        :class="['bark hang pointer-events-auto max-w-[min(440px,100%)] min-w-0', tug.previewsHidden && 'previews-hidden']"
       >
       <p v-if="v.state === 'unlock' && v.unlock" class="flex h-9 items-center gap-2 px-4 text-[13px] font-medium text-ink">
         <ScanFace :size="15" class="shrink-0" />
@@ -159,11 +161,11 @@ watch(shape, async (to, was) => {
       </p>
 
       <div v-else-if="v.state === 'code' && v.code" class="flex h-12 items-center gap-1 pr-2 pl-4">
-        <span class="preview-private max-w-[120px] min-w-0 truncate text-[12px] text-muted">{{ v.code.sender }}</span>
-        <span class="preview-private selectable digits mx-2">{{ v.code.code.shown }}</span>
-        <button class="btn-primary btn-sm w-24 shrink-0" @click="tug.copyCode(v.code.code.code, v.code.from)">
+        <span class="preview-private max-w-[120px] min-w-0 truncate text-[12px] text-muted max-two:hidden">{{ v.code.sender }}</span>
+        <span class="preview-private selectable digits mx-2 max-two:ml-0">{{ v.code.code.shown }}</span>
+        <button class="btn-primary btn-sm w-24 shrink-0 max-two:w-9 max-two:px-0" :title="copied ? 'Copied' : 'Copy'" @click="tug.copyCode(v.code.code.code, v.code.from)">
           <component :is="copied ? Check : Copy" :size="14" />
-          {{ copied ? "Copied" : "Copy" }}
+          <span class="max-two:sr-only">{{ copied ? "Copied" : "Copy" }}</span>
         </button>
         <button class="btn-icon" aria-label="Put this code away" title="Put away. It stays in Codes" @click="dismiss(v.code.key)">
           <X :size="15" />
@@ -172,7 +174,7 @@ watch(shape, async (to, was) => {
 
       <button
         v-else-if="v.state === 'drop' && v.drop"
-        class="flex h-9 w-[280px] items-center gap-2 rounded-b-[20px] px-4 text-left text-[13px] font-medium text-ink"
+        class="flex h-9 w-[280px] max-w-full items-center gap-2 rounded-b-[20px] px-4 text-left text-[13px] font-medium text-ink"
         title="Open Drop"
         @click="tugboat.show()"
       >
@@ -187,7 +189,7 @@ watch(shape, async (to, was) => {
         </template>
       </button>
 
-      <div v-else-if="v.state === 'text' && v.text" class="flex h-11 w-[360px] items-center gap-1 pr-2">
+      <div v-else-if="v.state === 'text' && v.text" class="flex h-11 w-[360px] max-w-full items-center gap-1 pr-2">
         <button class="flex h-full min-w-0 flex-1 flex-col justify-center rounded-bl-[20px] pl-4 text-left leading-tight" title="Open the conversation" @click="openText">
           <span class="preview-private truncate text-[12px] font-medium text-ink">{{ senderName(v.text.title) }}</span>
           <span class="preview-private truncate text-[12px] text-muted">{{ previewOf(textContent(v.text.message)) }}</span>
@@ -197,7 +199,7 @@ watch(shape, async (to, was) => {
         </button>
       </div>
 
-      <div v-else-if="v.state === 'track'" class="flex h-9 w-[240px] items-center gap-2 pr-2 pl-3 text-[13px] font-medium text-ink">
+      <div v-else-if="v.state === 'track'" class="flex h-9 w-[240px] max-w-full items-center gap-2 pr-2 pl-3 text-[13px] font-medium text-ink">
         <img v-if="albumArt.src" :src="albumArt.src" alt="" class="size-6 shrink-0 rounded object-cover" />
         <Music2 v-else :size="15" class="shrink-0" />
         <span class="min-w-0 flex-1 truncate">{{ tug.trackView.title }}</span>

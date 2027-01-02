@@ -527,6 +527,8 @@ export interface DesktopShown {
   call: boolean;
   /** The ringing one's notification, for Answer and Decline. */
   ring: PhoneNotification | null;
+  /** What an AI tool asks. Not while Pickup's own window is in front, which has the same card. */
+  ask: DevToolsConfirm | null;
   /** The pop-ups, oldest first. */
   cards: PopupCard[];
   /** How many more there are than fit. Pressed with the key 0. */
@@ -1079,7 +1081,8 @@ export type DevToolsPermissionKey =
   | "tugboat_send"
   | "authenticator_codes"
   | "phone_screen"
-  | "phone_use";
+  | "phone_use"
+  | "phone_no_ask";
 
 /** One switch in Settings › Developer tools (`PermissionState`). */
 export interface DevToolsPermission {

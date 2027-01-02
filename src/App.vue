@@ -239,7 +239,7 @@ onUnmounted(() => {
 
 <template>
   <div class="flex h-full bg-rail">
-    <PhonePanel v-if="!bare" class="w-[252px] shrink-0" />
+    <PhonePanel v-if="!bare" class="w-16 shrink-0 wide:w-[252px]" />
 
     <div class="flex min-w-0 flex-1 flex-col">
     <TopBar :bare="bare" />
@@ -283,9 +283,9 @@ onUnmounted(() => {
          lights up instead while it's open. -->
     <div
       v-if="tugboat.dragging && !tugboat.open"
-      class="pointer-events-none fixed inset-0 z-50 flex items-center justify-center bg-scrim p-8"
+      class="pointer-events-none fixed inset-0 z-50 flex items-center justify-center bg-scrim p-4 two:p-8"
     >
-      <div class="flex flex-col items-center gap-5 rounded-[20px] bg-raised px-14 py-10 text-center shadow-float">
+      <div class="flex flex-col items-center gap-5 rounded-[20px] bg-raised px-8 py-10 text-center shadow-float two:px-14">
         <PhoneArt :height="120" on class="text-brand" />
         <p class="headline text-[20px]">Let go to send to your phone</p>
       </div>
@@ -299,7 +299,7 @@ onUnmounted(() => {
       <div
         v-if="tug.flash"
         role="status"
-        class="fixed bottom-6 left-1/2 z-50 flex max-w-[560px] -translate-x-1/2 items-center gap-2.5 rounded-xl bg-note px-4 py-3 text-[13px] text-on-note shadow-float"
+        class="fixed bottom-6 left-1/2 z-50 flex max-w-[560px] -translate-x-1/2 max-two:w-max max-two:max-w-[calc(100vw-24px)] items-center gap-2.5 rounded-xl bg-note px-4 py-3 text-[13px] text-on-note shadow-float"
       >
         <CircleAlert v-if="shown?.kind === 'error'" :size="16" class="shrink-0" />
         <span class="selectable">{{ shown?.text }}</span>

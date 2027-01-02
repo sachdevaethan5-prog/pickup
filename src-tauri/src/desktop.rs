@@ -1,5 +1,7 @@
 //! Pickup's own window on the desktop: a phone call while Pickup isn't in front, and under it everything
 //! that pops up (`toast`). It takes the place of Windows' pop-ups, which are left for when it can't open.
+//! What an AI tool asks (`devtools`) comes here too, and in Pickup's own window only when that's in front or
+//! this one can't open.
 //!
 //! Whether a call may come up is the pop-ups' rule (`src/lib/popup.ts`), so the page decides it: for a
 //! ringing call by asking for its pop-up (`rings`), for one that didn't ring here with `desktop_ask`.
@@ -18,7 +20,7 @@ use std::sync::{LazyLock, Mutex, MutexGuard, PoisonError};
 use std::time::{Duration, Instant};
 
 use serde::Serialize;
-use tauri::{AppHandle, Emitter, LogicalSize, Manager, PhysicalPosition, PhysicalSize, WebviewWindow};
+use tauri::{AppHandle, Emitter, Listener, LogicalSize, Manager, PhysicalPosition, PhysicalSize, WebviewWindow};
 
 use crate::corner_window::{
     self, give_keyboard_back, keyboard, only_shapes, show, under_the_mouse, CornerWindow, Shape,
@@ -79,6 +81,8 @@ pub struct Shown {
     call: bool,
     /// The ringing call's notification: what its Answer and Decline act on.
     ring: Option<StoredNotification>,
+    /// What an AI tool asks (`devtools::confirm::ConfirmRequest`).
+    ask: Option<serde_json::Value>,
     /// The pop-ups, in order.
     cards: Vec<Card>,
     /// How many more there are than fit.
@@ -193,17 +197,24 @@ struct Asked {
     sound: bool,
     /// The codes that came meanwhile.
     codes: Vec<ToastSpec>,
+    /// Pickup's own window came for the question instead.
+    forward: bool,
 }
 
 #[derive(Default)]
 struct State {
     call: Call,
+    /// What an AI tool asks now.
+    ask: Option<serde_json::Value>,
     list: List,
     /// The group whose conversation is open in Pickup's own window ([`reads_group`]).
     open_group: Option<i64>,
     /// What's on the screen now, or about to be.
     shows_call: bool,
+    shows_ask: bool,
     shows_cards: bool,
+    /// The question can't show here, so Pickup's own window has to come forward with it.
+    forward: bool,
     /// The screen is shared, so they show with less in them.
     hidden: bool,
     /// Its top middle on the screen, once it's there. With `right`, its top right corner.
@@ -240,7 +251,9 @@ impl State {
         self.hidden = hidden;
         // What became of a call only shows where the call did.
         self.shows_call = self.call.up() && !main_in_front && (self.call.opens() || self.shows_call);
-        self.list.under_a_call(self.shows_call);
+        // As a call does, over a film too: it's gone in two minutes.
+        self.shows_ask = self.ask.is_some() && !main_in_front;
+        self.list.under_a_call(self.shows_call || self.shows_ask);
         self.list.reading(self.open_group.filter(|_| main_in_front));
         let may = self.may_show_cards(held);
         self.shows_cards = may && now >= self.not_before;
@@ -257,7 +270,7 @@ impl State {
     }
 
     fn shows(&self) -> bool {
-        self.shows_call || self.shows_cards
+        self.shows_call || self.shows_ask || self.shows_cards
     }
 
     fn showing(&self) -> Shown {
@@ -266,6 +279,7 @@ impl State {
         Shown {
             call: self.shows_call,
             ring: ring.map(|(r, _)| r.clone()),
+            ask: self.ask.clone().filter(|_| self.shows_ask),
             cards: if self.shows_cards {
                 self.list.cards(self.hidden)
             } else {
@@ -329,6 +343,7 @@ impl State {
         match &mut self.asked {
             Some(asked) if now - asked.since >= LOADS_WITHIN.as_millis() as i64 => {
                 let mut out = std::mem::take(&mut asked.codes);
+                self.forward |= self.shows_ask && !std::mem::replace(&mut asked.forward, true);
                 let ring = self.call.ring.as_mut().filter(|_| self.shows_call);
                 out.extend(ring.and_then(|(_, popup)| popup.take()));
                 out
@@ -353,7 +368,7 @@ impl State {
         let out = self.late(i64::MAX);
         self.asked = None;
         self.not_before = now + TRIES_AGAIN_MS;
-        self.shows_cards = false;
+        (self.shows_ask, self.shows_cards) = (false, false);
         self.call.put_away |= std::mem::take(&mut self.shows_call);
         out
     }
@@ -421,6 +436,16 @@ pub fn calls(app: &AppHandle, going_on: bool, results: bool) {
     }
 }
 
+/// Hear what an AI tool asks, and when that's over. `devtools` tells every window the same, and knows nothing
+/// of this one.
+pub fn hear_questions(app: &AppHandle) {
+    let to = app.clone();
+    app.listen_any(crate::devtools::CONFIRM_EVENT, move |e| {
+        state().ask = serde_json::from_str(e.payload()).unwrap_or_default();
+        sync(&to);
+    });
+}
+
 /// Change which pop-ups are up. `f` says whether it did.
 pub fn popups(app: &AppHandle, f: impl FnOnce(&mut List) -> bool) {
     let in_it = in_it(app);
@@ -438,7 +463,7 @@ pub fn popups(app: &AppHandle, f: impl FnOnce(&mut List) -> bool) {
 pub fn look_again(app: &AppHandle) {
     let something = {
         let s = state();
-        s.call.up() || s.call.is_there() || !s.list.is_empty()
+        s.call.up() || s.call.is_there() || s.ask.is_some() || !s.list.is_empty()
     };
     if something {
         sync(app);
@@ -537,7 +562,11 @@ fn visible(app: &AppHandle) -> bool {
     WINDOW.there(app).is_some_and(|w| w.is_visible().unwrap_or(false))
 }
 
+/// What can't wait for the window, or can't come in it.
 fn plain(app: &AppHandle, popups: &[ToastSpec]) {
+    if std::mem::take(&mut state().forward) {
+        crate::tray::show(app);
+    }
     for popup in popups {
         crate::toast::plain(app, popup);
     }
@@ -1328,6 +1357,54 @@ mod tests {
         let fresh = s.look(300, false, false, false);
         assert!(s.shows() && s.asks(300) && fresh.sound && fresh.urgent.len() == 1);
         assert!(s.showing().call && s.showing().cards.len() == 1, "both come up next");
+    }
+
+    #[test]
+    fn a_question_shows_here_and_not_while_pickup_itself_is_in_front() {
+        let mut s = State {
+            ask: Some(serde_json::json!({"id": 4})),
+            ..State::default()
+        };
+        for id in 1..=3 {
+            s.list.popup(code(id), 0);
+        }
+        s.look(0, false, true, false);
+        assert_eq!((s.shows(), s.showing().cards.len()), (true, 0), "over a film too");
+        assert_eq!(s.showing().ask.unwrap()["id"], 4);
+        s.look(0, false, false, false);
+        assert_eq!((s.showing().cards.len(), s.showing().more), (1, 2), "there's less room");
+        s.look(0, true, false, false);
+        assert!(s.showing().ask.is_none(), "Pickup's own window has it");
+        s.ask = None;
+        s.look(0, false, true, false);
+        assert!(!s.shows());
+    }
+
+    #[test]
+    fn only_a_window_that_doesnt_come_brings_pickup_forward_for_a_question() {
+        let late = LOADS_WITHIN.as_millis() as i64;
+        let asks = || {
+            let mut s = State {
+                ask: Some(serde_json::json!({"id": 4})),
+                ..State::default()
+            };
+            s.look(0, false, false, false);
+            s.asks(0);
+            s
+        };
+        let mut s = asks();
+        s.late(late - 1);
+        s.came_up();
+        s.late(late);
+        assert!(!s.forward, "it came in time");
+        let mut s = asks();
+        s.late(late);
+        assert!(std::mem::take(&mut s.forward));
+        s.late(late + 1);
+        assert!(!s.forward, "once");
+        let mut s = asks();
+        s.failed(0);
+        assert!(s.forward && !s.shows());
     }
 
     #[test]

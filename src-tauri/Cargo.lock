@@ -5460,7 +5460,7 @@ checksum = "e421abadd41a4225275504ea4d6566923418b7f05506fbc9c0fe86ba7396114b"
 
 [[package]]
 name = "tug"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "aes 0.9.3",
  "aes-kw",
@@ -5523,7 +5523,7 @@ dependencies = [
 
 [[package]]
 name = "tug-cli"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "rmcp",
  "serde",

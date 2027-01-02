@@ -20,6 +20,8 @@ export const PERMISSION_HELP: Record<DevToolsPermissionKey, string> = {
   phone_screen: "See what's on your iPhone's screen, and which apps it has. Asking for a conversation opens it on the phone and scrolls through it, so it's marked as read. Nothing else can be touched with this alone. Needs Phone screen below.",
   phone_use:
     "Open apps, scroll and go home by itself, except in places like Settings, Wallet, Mail, Messages and your bank. For anything else you see a picture of what it will press, or a list of the steps, and it happens only if you click Do it. It can never answer a sign-in request.",
+  phone_no_ask:
+    "Skips that card for taps, typing, scrolling and opening apps. You still get it for anything that sends, pays, buys, deletes, confirms or changes something, for password fields and for sideways swipes. It can still never answer a sign-in request. Does nothing while Use your phone is off.",
 };
 
 export interface SetupSnippet {

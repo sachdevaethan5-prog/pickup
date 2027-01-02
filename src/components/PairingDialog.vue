@@ -21,7 +21,7 @@ onMounted(async () => {
       role="dialog"
       aria-modal="true"
       aria-labelledby="pairing-title"
-      class="bark hang animate-hang-in w-[380px] p-5"
+      class="bark hang animate-hang-in w-[380px] max-w-[calc(100vw-24px)] p-5"
     >
       <!-- ConfirmOnly: Windows has accepted; the user confirms on the iPhone. Nothing to do here. -->
       <template v-if="tug.pairingRequest?.confirmOnPhone">

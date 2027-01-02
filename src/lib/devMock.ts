@@ -57,6 +57,7 @@
 //   http://localhost:1420/live.html   the live phone's window with a made-up phone (see livePhoneMock.ts
 //                                     for ?state=, ?turned, ?se). "Open my iPhone" opens it from here.
 //   http://localhost:1420/?devtools   Settings › Developer tools, switched on, with two connected tools
+//                                     (&phoneuse: "Use your phone" on, &noask: "Tap and type without asking" on)
 //   http://localhost:1420/?devconfirm the "wants to text" confirmation card an AI tool's send_text shows
 //   http://localhost:1420/sign-in.html   the window a code brings up by itself (360 by 184). Add ?copied,
 //                                     ?duo for a request the phone can be answered on, ?onscreen for
@@ -106,7 +107,7 @@ import { mockIPC } from "@tauri-apps/api/mocks";
 import { emit } from "@tauri-apps/api/event";
 import { RELEASE_NOTES } from "./whatsNew";
 import { backupMock, seedImported } from "./devMockBackup";
-import { mockPopups } from "../desktop/mock";
+import { mockAsk, mockPopups } from "../desktop/mock";
 import { mockCalls } from "../calls/mock";
 import type { AuthenticatorAccount, CallRecord, CodeHotkeyStatus, VoiceStatus, Contact, DevToolsStatus, DeviceStatus, FocusState, PcAudioStatus, DiscoveredDevice, LiveCode, LiveCodes, TugboatQr, TugboatStatus, NowPlaying, AirPairing, PhoneLinkStatus, PhoneLinkStep, PhoneNotification, ShareState, SignIn, SmsMessage, TextGroup, ToastSpec, UpdateStatus } from "../types/protocol";
 
@@ -878,7 +879,8 @@ const DEV_LABELS: Array<[DevToolsStatus["permissions"][number]["key"], string, b
   ["tugboat_send", "Send files to your iPhone", params.has("devconfirmfiles")],
   ["authenticator_codes", "Authenticator codes", false],
   ["phone_screen", "See your phone's screen", true],
-  ["phone_use", "Use your phone (asks you every time)", params.has("devconfirmphone")],
+  ["phone_use", "Use your phone", params.has("devconfirmphone") || params.has("phoneuse")],
+  ["phone_no_ask", "Tap and type without asking", params.has("noask")],
 ];
 const devState: DevToolsStatus = {
   enabled: ["devtools", "devconfirm", "devconfirmfiles", "devconfirmphone"].some((p) => params.has(p)),
@@ -907,6 +909,32 @@ if (params.has("devtools")) {
     useTugStore().openSettings("developer");
   }, 400);
 }
+// The window on the desktop (/desktop.html): &ask=tap and the other names in `mockAsk`. A press takes it away.
+// &desk puts something like a desktop behind it, to judge it by.
+let deskAsk = mockAsk(params.get("ask"));
+let deskAskFailed = false;
+const deskShown = () => ({
+  call: true,
+  ring: ringing,
+  ask: deskAsk,
+  ...mockPopups(params.get("popups"), params.has("hidden")),
+  hidden: params.has("hidden"),
+  light: params.has("light"),
+  accent: params.has("light") ? "#006b7f" : "#35efff",
+});
+if (params.get("ask") === "arrives") setTimeout(() => deskAsk && ((deskAsk = mockAsk("arrives", true)), void emit("desktop", deskShown())), 2000);
+if (params.has("desk")) {
+  const desk = document.createElement("div");
+  desk.style.cssText = "position:fixed;inset:0;z-index:-1;background:linear-gradient(160deg,#2f6fb3,#7fb2d9 55%,#d9c3a5)";
+  desk.innerHTML =
+    `<div style="position:absolute;inset:34px 26px 70px;border-radius:8px;overflow:hidden;background:#fff;box-shadow:0 12px 40px rgb(0 0 0/.35);font:13px 'Segoe UI',sans-serif;color:#333">` +
+    `<div style="height:34px;padding:9px 12px;background:#eef1f4;border-bottom:1px solid #d8dde2">Quarterly plan - Notes</div>` +
+    `<div style="padding:22px 26px;line-height:26px"><b style="font-size:20px">Quarterly plan</b><br>` +
+    "Order the new shelves for the back room.<br>Ask Dana about the delivery on Thursday.<br>Price list for Tom, by Friday.<br>Tasting menu: side door, six people.<br>".repeat(8) +
+    `</div></div><div style="position:absolute;inset:auto 0 0;height:48px;background:#e8ecf0"></div>`;
+  document.body.append(desk);
+}
+
 if (params.has("devconfirm")) {
   setTimeout(() => {
     devState.pending = {
@@ -1688,6 +1716,13 @@ mockIPC(
         return null;
       case "devtools_confirm":
         console.log("[devMock] confirmation answered:", a.send ? "Send" : "Don't send");
+        if (deskAsk) {
+          // &askfails: the first press doesn't get through.
+          if (params.has("askfails") && !deskAskFailed) return (deskAskFailed = true), Promise.reject("Pickup couldn't pass that on. Press it again.");
+          deskAsk = null;
+          void emit("desktop", deskShown());
+          return null;
+        }
         if (a.send && devState.pending?.kind === "files") holdFilesMock();
         devState.pending = null;
         void emit("devtools-confirm", null);
@@ -1860,7 +1895,7 @@ mockIPC(
       // ?popups or the names of some (src/desktop/mock.ts). &hidden: the screen is shared. &light: Windows is.
       // &bar: it comes out of the bar.
       case "desktop_showing":
-        return { call: true, ring: ringing, ...mockPopups(params.get("popups"), params.has("hidden")), hidden: params.has("hidden"), light: params.has("light"), accent: params.has("light") ? "#006b7f" : "#35efff" };
+        return deskShown();
       case "desktop_drawn":
         return null;
       case "desktop_size":
@@ -2135,13 +2170,20 @@ if (params.get("quickaction") && params.has("again")) {
 }
 
 // ?view=calls: opens on that screen. &find=dana: with that in Ctrl+K.
-// &dial: calling from Pickup is on.
+// &dial: calling from Pickup is on. &thread=Zoe: with that person's conversation open (a narrow
+// window shows the list until one is chosen).
 if (params.has("view")) {
   setTimeout(async () => {
     const { useTugStore } = await import("../stores/tug");
     const tug = useTugStore();
     tug.view = params.get("view") as typeof tug.view;
     if (params.has("dial")) tug.settings.dialing = true;
+    if (params.has("thread")) {
+      const { groupKey, threadKey } = await import("./format");
+      const named = String(params.get("thread"));
+      const group = Number(named.match(/^group:(\d+)$/)?.[1]);
+      tug.openThread(group ? groupKey(group) : threadKey({ appId: "com.apple.MobileSMS", title: named }));
+    }
     if (!params.has("find")) return;
     tug.searchDraft = String(params.get("find"));
     tug.searchOpen = true;

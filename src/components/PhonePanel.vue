@@ -3,20 +3,23 @@
 // the top of its tile, showing how it's doing), what is coming through from it, the six places
 // (the iPhone itself, live, is one of them), the quick switches, and at the foot the music
 // (NowPlayingCard), playing or at rest. What is happening right now is the notch's (Notch.vue).
+// In a window under `wide` (snapped beside another one) it is a rail: the same things as icons.
 import { computed, ref, watch, type Component } from "vue";
-import { BellOff, BellRing, Bluetooth, FolderDown, KeyRound, LoaderCircle, MessageCircle, Moon, Phone, Settings, Smartphone, TriangleAlert } from "lucide-vue-next";
+import { BellOff, BellRing, Bluetooth, FolderDown, KeyRound, LoaderCircle, MessageCircle, Moon, Phone, RefreshCw, Settings, Smartphone, TriangleAlert } from "lucide-vue-next";
 import { useTugStore } from "../stores/tug";
 import { useTugboatStore } from "../stores/tugboat";
 import { useLiveStore } from "../stores/live";
 import { chargingAfter, LOW_BATTERY_LEVELS } from "../lib/battery";
 import { connectionBusy, connectionLabel, connectionSentence, FORGOT_ACTION, FORGOT_BODY, radioDown } from "../lib/connectionStatus";
 import { phoneModel } from "../lib/phoneModel";
+import { useNarrowerThan, WIDE } from "../lib/layout";
 import NowPlayingCard from "./NowPlayingCard.vue";
 import PhoneArt from "./PhoneArt.vue";
 
 const tug = useTugStore();
 const tugboat = useTugboatStore();
 const live = useLiveStore();
+const rail = useNarrowerThan(WIDE);
 const s = computed(() => tug.status);
 const connected = computed(() => s.value.connection === "connected");
 const down = computed(() => radioDown(s.value));
@@ -84,20 +87,25 @@ const SWITCHES = computed(() => [
 </script>
 
 <template>
-  <aside class="flex h-full flex-col gap-2.5 overflow-x-hidden overflow-y-auto bg-rail p-2.5" aria-label="Your iPhone">
+  <aside class="phone-panel flex h-full flex-col gap-2.5 overflow-x-hidden overflow-y-auto bg-rail p-2.5 max-wide:[scrollbar-width:none]" aria-label="Your iPhone">
     <!-- The iPhone. Tomato while it's here, dark while it's away. -->
     <button
-      :class="['phone-tile relative h-[124px] w-full shrink-0 overflow-hidden rounded-2xl text-left', connected ? 'bg-brand text-bark' : 'bg-tile-away text-cream']"
-      :title="s.device ? 'iPhone settings' : 'Set up your iPhone'"
+      :class="['phone-tile relative w-full shrink-0 overflow-hidden text-left', rail ? 'h-[76px] rounded-xl' : 'h-[124px] rounded-2xl', connected ? 'bg-brand text-bark' : 'bg-tile-away text-cream']"
+      :title="rail && s.device ? `${name}: ${charging ? 'charging' : low ? 'low battery' : connectionLabel(s)}. iPhone settings` : s.device ? 'iPhone settings' : 'Set up your iPhone'"
       @click="phoneSettings"
     >
       <span
-        :class="['phone-hang absolute top-3.5 left-3.5', tug.ringing ? 'animate-phone-ring' : swing && 'animate-phone-swing']"
+        :class="['phone-hang absolute', rail ? 'top-2.5 left-[7px]' : 'top-3.5 left-3.5', tug.ringing ? 'animate-phone-ring' : swing && 'animate-phone-swing']"
         @animationend="swing = false"
       >
-        <PhoneArt :height="96" :on="connected" :level="connected ? s.battery : null" :charging="charging" hang />
+        <PhoneArt :height="rail ? 44 : 96" :on="connected" :level="connected ? s.battery : null" :charging="charging" hang />
       </span>
-      <span class="flex h-full flex-col py-3 pr-3 pl-[86px]">
+      <!-- The rail's tile: the phone, and its battery as a number under it. -->
+      <span v-if="rail" class="absolute inset-x-0 bottom-1.5 flex h-4 items-center justify-center text-[12px] leading-none font-semibold tabular-nums">
+        <LoaderCircle v-if="connectionBusy(s)" :size="13" class="animate-spin" />
+        <span v-else-if="connected && s.battery != null" :class="low && 'rounded bg-bark px-1 py-0.5 text-cream'">{{ s.battery }}%</span>
+      </span>
+      <span v-else class="flex h-full flex-col py-3 pr-3 pl-[86px]">
         <span class="truncate text-[15px] leading-tight font-semibold">{{ s.device ? name : "No iPhone yet" }}</span>
         <span v-if="model" class="truncate text-[12px] leading-snug">{{ model }}</span>
         <span class="mt-auto flex items-end gap-2">
@@ -119,22 +127,32 @@ const SWITCHES = computed(() => [
 
     <!-- Not connected: what to do about it. -->
     <!-- The phone forgot this PC: the tile says so, and this is the one way on. -->
-    <button v-if="!connected && !down && s.pairingStale" class="btn-primary btn-sm w-full shrink-0" :title="FORGOT_BODY" :disabled="tug.pairingAgain" @click="tug.pairAgain()">
-      <LoaderCircle v-if="tug.pairingAgain" :size="13" class="animate-spin" /> {{ FORGOT_ACTION }}
+    <button
+      v-if="!connected && !down && s.pairingStale"
+      :class="['btn-primary btn-sm w-full shrink-0', rail && 'px-0']"
+      :title="rail ? `${FORGOT_ACTION}. ${FORGOT_BODY}` : FORGOT_BODY"
+      :aria-label="FORGOT_ACTION"
+      :disabled="tug.pairingAgain"
+      @click="tug.pairAgain()"
+    >
+      <LoaderCircle v-if="tug.pairingAgain" :size="13" class="animate-spin" />
+      <RefreshCw v-else-if="rail" :size="15" />
+      <template v-if="!rail">{{ FORGOT_ACTION }}</template>
     </button>
-    <div v-else-if="!connected && (s.device || down)" class="flex shrink-0 flex-col items-start gap-2 px-1.5 text-[12px] leading-snug text-body" role="status">
+    <!-- In the rail the dark tile says it, and its own press leads to what to do. -->
+    <div v-else-if="!connected && (s.device || down)" v-show="!rail" class="flex shrink-0 flex-col items-start gap-2 px-1.5 text-[12px] leading-snug text-body" role="status">
       <p>{{ connectionSentence(s) }}</p>
       <button v-if="down" class="btn-secondary btn-sm" @click="tug.openWindowsSettings('bluetooth')">Open Bluetooth settings</button>
     </div>
 
     <!-- What is coming through. -->
-    <ul v-else-if="s.device" class="flex shrink-0 items-center justify-between px-1.5 text-[12px] text-body" aria-label="Coming through from your iPhone">
-      <li v-for="f in flow" :key="f.key" class="flex items-center gap-1.5" :title="f.note">
+    <ul v-else-if="s.device" :class="['flex shrink-0 items-center text-[12px] text-body', rail ? 'justify-center gap-2' : 'justify-between px-1.5']" aria-label="Coming through from your iPhone">
+      <li v-for="f in flow" :key="f.key" class="flex items-center gap-1.5" :title="rail ? `${f.label}: ${f.note || f.state}` : f.note">
         <span
           :class="['size-2 rounded-[3px]', f.state === 'on' ? 'bg-leaf' : f.state === 'off' ? 'border border-muted' : 'bg-surface-strong']"
           aria-hidden="true"
         />
-        {{ f.label }}<span class="sr-only">: {{ f.state }}</span>
+        <span :class="rail && 'sr-only'">{{ f.label }}</span><span class="sr-only">: {{ f.state }}</span>
       </li>
     </ul>
 
@@ -143,28 +161,33 @@ const SWITCHES = computed(() => [
         v-for="n in NAV"
         :key="n.id"
         :class="[
-          'flex h-9 items-center gap-3 rounded-[10px] px-2.5 text-left text-[13px] font-medium transition-colors',
+          'relative flex h-9 items-center gap-3 rounded-[10px] text-left text-[13px] font-medium transition-colors',
+          rail ? 'justify-center' : 'px-2.5',
           current === n.id ? 'bg-rail-raised text-ink shadow-lift' : 'text-body hover:bg-ink/6 active:bg-ink/10',
         ]"
         :aria-current="current === n.id ? 'page' : undefined"
-        :title="n.title"
+        :title="rail ? n.label : n.title"
         @click="go(n.id)"
       >
         <component :is="n.icon" :size="17" :class="['shrink-0', current === n.id && 'text-primary-ink']" />
-        <span class="flex-1">{{ n.label }}</span>
+        <span :class="rail ? 'sr-only' : 'flex-1'">{{ n.label }}</span>
         <span
           v-if="n.id === 'messages' && tug.unreadTexts"
-          class="flex h-[18px] min-w-[18px] items-center justify-center rounded-md bg-primary px-1 text-[12px] leading-none font-semibold text-on-primary tabular-nums"
+          :class="[
+            'flex h-[18px] min-w-[18px] items-center justify-center rounded-md bg-primary px-1 text-[12px] leading-none font-semibold text-on-primary tabular-nums',
+            rail && 'absolute -top-1 -right-1',
+          ]"
         >
           {{ tug.unreadTexts }}<span class="sr-only"> unread</span>
         </span>
-        <span v-else-if="n.id === 'drop' && dropOn" class="text-[12px] font-normal">On</span>
-        <span v-else-if="n.id === 'phone' && live.live" class="flex items-center gap-1.5 text-[12px] font-normal"><span class="size-2 rounded-[3px] bg-leaf" aria-hidden="true" />Live</span>
+        <!-- In the rail "On" and "Live" are the green square alone. -->
+        <span v-else-if="n.id === 'drop' && dropOn" :class="rail ? 'absolute top-1.5 right-1.5 size-2 rounded-[3px] bg-leaf' : 'text-[12px] font-normal'"><span :class="rail && 'sr-only'">On</span></span>
+        <span v-else-if="n.id === 'phone' && live.live" :class="rail ? 'absolute top-1.5 right-1.5' : 'flex items-center gap-1.5 text-[12px] font-normal'"><span class="block size-2 rounded-[3px] bg-leaf" aria-hidden="true" /><span :class="rail && 'sr-only'">Live</span></span>
       </button>
     </nav>
 
     <!-- The quick switches: the logo's rounded square, leaf green when on. -->
-    <div class="grid shrink-0 grid-cols-3 gap-1.5 pt-1">
+    <div :class="['grid shrink-0 gap-1.5 pt-1', rail ? 'grid-cols-1' : 'grid-cols-3']">
       <button
         v-for="x in SWITCHES"
         :key="x.label"
@@ -174,7 +197,7 @@ const SWITCHES = computed(() => [
         :aria-label="x.full"
         :title="`${x.full}. ${x.hint}`"
         :disabled="x.disabled"
-        class="group flex flex-col items-center gap-1 rounded-[10px] pt-1 pb-0.5 text-[12px] leading-tight text-body disabled:opacity-45"
+        :class="['group flex flex-col items-center gap-1 rounded-[10px] text-[12px] leading-tight text-body disabled:opacity-45', !rail && 'pt-1 pb-0.5']"
         @click="x.model.value = !x.model.value"
       >
         <span
@@ -185,7 +208,7 @@ const SWITCHES = computed(() => [
         >
           <component :is="x.icon" :size="16" :fill="x.icon === Moon && x.model.value ? 'currentColor' : 'none'" />
         </span>
-        {{ x.label }}
+        <template v-if="!rail">{{ x.label }}</template>
       </button>
     </div>
 

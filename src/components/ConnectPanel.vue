@@ -234,7 +234,7 @@ const trouble = computed(() => {
     <div
       :class="
         context === 'feed'
-          ? 'mx-auto grid w-full max-w-[920px] flex-1 grid-cols-[minmax(0,5fr)_minmax(0,6fr)] content-center gap-12 px-8 py-8'
+          ? 'mx-auto grid w-full max-w-[920px] flex-1 grid-cols-1 content-center gap-8 px-5 py-6 two:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] two:gap-12 two:px-8 two:py-8'
           : 'flex flex-col'
       "
     >

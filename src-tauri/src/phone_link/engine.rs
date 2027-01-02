@@ -402,7 +402,7 @@ impl Engine {
 
     /// Has it stopped by itself?
     pub fn ended(&mut self) -> bool {
-        !matches!(self.child.as_mut().map(Child::try_wait), Some(Ok(None)))
+        self.child.as_mut().is_some_and(|c| !matches!(c.try_wait(), Ok(None)))
     }
 
     /// Let it go and wait until it has, so the next one finds the phone free.

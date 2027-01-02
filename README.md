@@ -77,6 +77,9 @@ Wallet, Mail or your bank. For a tap or any typing you first see a picture of wh
 the steps, and it only happens when you click **Do it**. In a list it asks again before anything that sends,
 buys, deletes or changes something. No AI tool can approve or deny a sign-in.
 
+If those questions get in your way, switch on **Tap and type without asking**. Then only what sends, buys, deletes
+or changes something still asks. It is off until you turn it on, and made for an iPhone in English.
+
 <img src="docs/media/asks-first.png" alt="Claude Code wants to text Zoe. The text is shown, with the buttons Don't send and Send" width="640">
 
 ## Not tested yet

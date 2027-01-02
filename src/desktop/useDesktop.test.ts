@@ -3,7 +3,8 @@ import { createPinia, setActivePinia } from "pinia";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useCallsStore, type LiveCall } from "../calls/calls";
 import { mockCall } from "../calls/mock";
-import type { DesktopShown, PhoneNotification, PopupCard } from "../types/protocol";
+import { SEND_ARM_MS } from "../lib/devtools";
+import type { DesktopShown, DevToolsConfirm, PhoneNotification, PopupCard } from "../types/protocol";
 
 vi.stubGlobal("window", globalThis);
 vi.stubGlobal("document", { visibilityState: "visible", addEventListener: () => {}, removeEventListener: () => {} });
@@ -30,6 +31,10 @@ vi.mock("../lib/ipc", () => ({
       asked.push(["press", ...args]);
       if (refuses) throw "That isn't there any more.";
     },
+    devtoolsConfirm: async (...args: unknown[]) => {
+      asked.push(["ask", ...args]);
+      if (refuses) throw "Pickup couldn't pass that on.";
+    },
     performAction: async (...args: unknown[]) => {
       asked.push(["act", ...args]);
       if (refuses) throw "Your iPhone isn't connected.";
@@ -42,8 +47,10 @@ vi.mock("../lib/ipc", () => ({
 import { ARMED_MS, useDesktop } from "./useDesktop";
 
 const RING = { id: 7, title: "Dana Miller", appId: "com.apple.mobilephone", appName: "Phone" } as PhoneNotification;
-const NOTHING: DesktopShown = { call: true, ring: null, cards: [], more: 0, hidden: false, light: false, accent: "#35efff" };
+const NOTHING: DesktopShown = { call: true, ring: null, ask: null, cards: [], more: 0, hidden: false, light: false, accent: "#35efff" };
 const text = (key: number) => ({ key, what: "message", title: "Dana Miller", reply: true, replies: ["Ok"] }) as unknown as PopupCard;
+const TAP: DevToolsConfirm = { id: 5, kind: "phone", tool: "Some tool", sentence: 'Tap "Share".', text: null, steps: [], image: "", mark: null, expiresAt: 120_000 };
+const TEXT: DevToolsConfirm = { id: 6, kind: "text", tool: "Some tool", toName: "Dana Miller", toAddress: "+15550100142", message: "On my way", expiresAt: 120_000 };
 const ended = (talked: boolean) => ({ state: "over", after: { endedAt: 1, talked, recorded: talked, stopped: false, failed: false, saved: true } }) as const;
 
 describe("the call window", () => {
@@ -270,5 +277,82 @@ describe("the call window", () => {
     await wait(ARMED_MS);
     await win.press(1, { press: "suggested", index: 0 });
     expect(asked).toEqual([["press", 1, { press: "suggested", index: 0 }]]);
+  });
+
+  const answers = () => asked.filter(([a]) => a === "ask");
+
+  it("takes no yes to a question before all of it has been there a moment, and its picture is drawn", async () => {
+    await open({ call: false, ask: TAP });
+    await wait(SEND_ARM_MS * 2);
+    await win.answer(5, true);
+    // The picture has come, and isn't on the screen yet.
+    await tell({ ...NOTHING, call: false, ask: { ...TAP, image: "data:," } });
+    await wait(SEND_ARM_MS * 2);
+    await win.answer(5, true);
+    win.drawn.value = "data:,";
+    await wait(SEND_ARM_MS - 1);
+    await win.answer(5, true);
+    expect([answers(), win.sure.value]).toEqual([[], false]);
+    await wait(1);
+    await win.answer(5, true);
+    expect(answers()).toEqual([["ask", 5, true]]);
+  });
+
+  it("starts that moment again when something above the question comes or goes", async () => {
+    await open({ ask: TEXT });
+    await wait(SEND_ARM_MS - 100);
+    await tell({ ...NOTHING, ask: TEXT, ring: RING });
+    await wait(100);
+    expect(win.sure.value).toBe(false);
+    await wait(SEND_ARM_MS);
+    expect(win.sure.value).toBe(true);
+    await tell({ ...NOTHING, ask: TEXT });
+    expect(win.sure.value).toBe(false);
+    await win.answer(6, true);
+    expect(answers()).toEqual([]);
+  });
+
+  it("answers only the question the button was drawn for, once, and again if that didn't get through", async () => {
+    await open({ call: false, ask: TEXT });
+    await win.answer(6, false);
+    expect(answers()).toEqual([]);
+    await wait(SEND_ARM_MS);
+    await win.answer(5, true);
+    expect(answers()).toEqual([]);
+    refuses = true;
+    await win.answer(6, true);
+    expect(win.refused.value).toBe("Pickup couldn't pass that on.");
+    refuses = false;
+    await Promise.all([win.answer(6, false), win.answer(6, true)]);
+    expect(answers()).toEqual([["ask", 6, true], ["ask", 6, false]]);
+    // Another one comes under the same buttons: the old ones can't answer it.
+    await tell({ ...NOTHING, call: false, ask: { ...TEXT, id: 7 } });
+    await wait(SEND_ARM_MS);
+    await win.answer(6, true);
+    expect(answers()).toHaveLength(2);
+    expect(win.refused.value).toBe("");
+  });
+
+  it("gives nothing of a question to draw while the screen is shared, until it's uncovered there", async () => {
+    await open({ call: false, ask: TEXT, hidden: true });
+    expect([win.asking.value, win.ask.value]).toEqual([6, null]);
+    win.uncover();
+    expect(win.ask.value).toBeNull();
+    await wait(SEND_ARM_MS * 2);
+    await win.answer(6, true);
+    expect(answers()).toEqual([]);
+    win.uncover();
+    await nextTick();
+    expect(win.ask.value?.id).toBe(6);
+    await wait(SEND_ARM_MS - 1);
+    expect(win.sure.value).toBe(false);
+    await wait(1);
+    expect(win.sure.value).toBe(true);
+    // The next one is covered again, and no can be said without seeing it.
+    await tell({ ...NOTHING, call: false, ask: { ...TEXT, id: 7 }, hidden: true });
+    expect(win.ask.value).toBeNull();
+    await wait(ARMED_MS);
+    await win.answer(7, false);
+    expect(answers()).toEqual([["ask", 7, false]]);
   });
 });

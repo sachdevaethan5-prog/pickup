@@ -114,9 +114,12 @@ ever sent from Pickup's own card:
   in `.ssh`), and says who's asking. Names are shown the way the phone will get them.
 - Nothing is sent unless you click **Send** within **2 minutes**. After that the card closes and
   the tool is told `timed_out`; a click after the 2 minutes never sends.
-- Focus starts on **Don't send**, and **Esc** means Don't send, so a stray Enter can't send.
-- **Send** stays disabled for 1.5 s after the card appears and whenever Pickup's window isn't in
-  front, so a click or key press meant for something else can't land on it.
+- The card comes down at the top of the screen, where calls and texts do, over whatever you're in. It never
+  takes the keyboard, so only a click answers it. While Pickup's own window is in front the card is in there:
+  focus starts on **Don't send**, and **Esc** means Don't send, so a stray Enter can't send.
+- **Send** stays disabled for 1.5 s after the card appears, and again when something above it comes or goes, so a
+  click meant for something else can't land on it. In Pickup's own window it's also off whenever that isn't in front.
+- While your screen is shared, the card at the top says only that a tool is asking, until you uncover it.
 - One card at a time, and an answer only counts for the card it was given on.
 - A message longer than the box says so, so you can scroll through all of it before you send.
 - The **Send texts** (or **Send files to your iPhone**) switch must be on; with it off the tool is
@@ -135,7 +138,7 @@ owner, in that section. No tool can start it or tell that it's going on.
 - No click: `home`, `swipe` up or down, and `open_app`. In or into Settings, App Store, Wallet, Mail,
   Messages, Phone, a password manager or an app that handles money, those ask too. So does an app Pickup can't identify.
 - Everything else shows Pickup's card first: the phone's screen, the spot marked, and one sentence of
-  what will happen. The same rules as for a text apply (1.5 s, window in front, 2 minutes, one card).
+  what will happen. The same rules as for a text apply (1.5 s, 2 minutes, one card).
   The card comes up first and its picture about two seconds later. **Do it** stays off until 1.5 s after that,
   and Pickup takes no yes before the picture is there. Without a picture the card goes and nothing is done.
 - Several steps with any of those among them show one card before anything is touched, with every step
@@ -144,6 +147,9 @@ owner, in that section. No tool can start it or tell that it's going on.
   or link whose words send, pay, buy, delete, call, confirm or change something, one with no clear
   words, a switch, a slider, a password field, a sideways swipe, and everything in the apps above.
   The words are English ones (`gate.rs`), so in another language the list's own card is what tells.
+- With **Tap and type without asking** on (`phone_no_ask`, off by default) there's no card for a list, and the apps
+  above are like any other. The steps with a card of their own inside a list keep it, also when they come
+  alone. Turning it off stops what is running.
 - A list ends at the first step that doesn't fit: nothing on the screen has that label, more than one
   thing has, another app is in front, or a sign-in request came up. Nothing is guessed, and the answer says which
   steps were done, where it stopped and what wasn't done. A step the phone didn't confirm is

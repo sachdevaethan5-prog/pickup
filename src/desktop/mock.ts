@@ -1,6 +1,6 @@
-// Made-up pop-ups for the browser preview: /desktop.html?popups=text,missed.
+// Made-up pop-ups for the browser preview: /desktop.html?popups=text,missed. And what an AI tool asks: &ask=tap.
 import { MESSAGES_APP } from "../lib/format";
-import type { PopupCard } from "../types/protocol";
+import type { DevToolsConfirm, DevToolsConfirmPhone, PopupCard } from "../types/protocol";
 
 const EMPTY: Omit<PopupCard, "key" | "what"> = {
   title: "",
@@ -81,4 +81,53 @@ export function mockPopups(which: string | null, hidden: boolean): { cards: Popu
   const cards = names.filter((n) => n in POPUPS).map((n, i) => ({ ...EMPTY, came: Date.now(), ...POPUPS[n], key: i + 1 }));
   const more = names.find((n) => /^more\d*$/.test(n));
   return { cards: hidden ? cards.map(covered) : cards, more: more ? Number(more.slice(4) || 2) : 0 };
+}
+
+const row = (y: number, name: string) => `<rect x="16" y="${y}" width="361" height="52" rx="12" fill="#fff"/><text x="32" y="${y + 32}" font-size="17">${name}</text>`;
+const SCREEN =
+  `<svg xmlns="http://www.w3.org/2000/svg" width="393" height="852" font-family="Segoe UI"><rect width="393" height="852" fill="#f2f2f7"/>` +
+  `<text x="16" y="110" font-size="32" font-weight="600">Groceries</text>${row(150, "Search")}${row(230, "Milk")}${row(290, "Eggs")}${row(350, "Coffee")}` +
+  `<rect x="16" y="730" width="361" height="52" rx="12" fill="#0a84ff"/><text x="196" y="762" font-size="17" fill="#fff" text-anchor="middle">Share list</text></svg>`;
+const step = (sentence: string, text: string | null = null) => ({ sentence, text });
+
+/**
+ * What an AI tool asks, by name: tap, type, steps, text, files, waiting (its picture never comes), arrives
+ * (it comes after two seconds, as from Rust), small (a small button), long (a long text).
+ */
+export function mockAsk(which: string | null, arrived = false): DevToolsConfirm | null {
+  const base = { id: 3, tool: "Claude Code (an AI tool)", expiresAt: Date.now() + 112_000 };
+  const image = which === "waiting" || (which === "arrives" && !arrived) ? "" : `data:image/svg+xml,${encodeURIComponent(SCREEN)}`;
+  const phone: Omit<DevToolsConfirmPhone, "sentence"> = { ...base, kind: "phone", text: null, steps: [], image, mark: { x: 41, y: 857, w: 919, h: 61 } };
+  switch (which) {
+    case "tap":
+    case "waiting":
+    case "arrives":
+      return { ...phone, sentence: 'Tap "Share list" in Notes.' };
+    case "small":
+      return { ...phone, sentence: 'Tap "Eggs" in Notes.', mark: { x: 61, y: 350, w: 130, h: 42 } };
+    case "type":
+      return { ...phone, sentence: 'Type this into the field "Search" in Notes.', text: "oat milk", mark: { x: 41, y: 176, w: 919, h: 61 } };
+    case "steps":
+      return {
+        ...phone,
+        sentence: "Do these 5 steps, in this order.",
+        steps: [step("Open Notes."), step('Tap "Search".'), step("Type this:", "oat milk"), step('Scroll down until "Groceries for Friday" shows.'), step('Tap "Groceries for Friday".')],
+        mark: null,
+      };
+    case "text":
+      return { ...base, kind: "text", toName: "Dana Whitlock", toAddress: "+15550100142", message: "Running 10 minutes late, start without me!" };
+    case "long":
+      return { ...base, kind: "text", toName: "Dana Whitlock", toAddress: "+15550100142", message: `${LONG}\n\n`.repeat(6).trim() };
+    case "files":
+      return {
+        ...base,
+        kind: "files",
+        files: [
+          { name: "report.pdf", size: 2_202_010, folder: "C:\\Users\\Jordan\\Projects\\harbor\\docs" },
+          { name: "notes.txt", size: 1_804, folder: null },
+        ],
+      };
+    default:
+      return null;
+  }
 }

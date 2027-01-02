@@ -66,6 +66,9 @@ describe("copy", () => {
     expect(PERMISSION_HELP.phone_screen).toContain("opens it on the phone");
     expect(PERMISSION_HELP.phone_use).toContain("only if you click");
     expect(PERMISSION_HELP.phone_use).toContain("never answer a sign-in request");
+    expect(PERMISSION_HELP.phone_no_ask).toContain("You still get it for anything that sends, pays, buys, deletes");
+    expect(PERMISSION_HELP.phone_no_ask).toContain("password fields");
+    expect(PERMISSION_HELP.phone_no_ask).toContain("never answer a sign-in request");
   });
   it("names an unnamed asker", () => {
     expect(askerName("  ")).toBe("An AI tool");

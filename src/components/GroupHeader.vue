@@ -83,6 +83,8 @@ const members = computed(() =>
 
 <template>
   <header class="bar px-4">
+    <!-- The way back to the list, in a narrow window. -->
+    <slot />
     <GroupAvatar :faces="groupFaces(group)" :photo="tug.contactPhoto" size="sm" />
     <form v-if="naming" class="min-w-0 flex-1" @submit.prevent="keep()" @focusout="left" @keydown.esc.stop="naming = false">
       <div class="flex items-center gap-1.5">

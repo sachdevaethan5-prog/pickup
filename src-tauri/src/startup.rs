@@ -221,7 +221,7 @@ pub fn fit_window(window: &tauri::WebviewWindow) {
     let Ok(inner) = window.inner_size() else { return };
     let inner = inner.to_logical::<f64>(window.scale_factor().unwrap_or(scale));
     // The configured minimum (tauri.conf.json); the window API can't read it back.
-    const MIN: (f64, f64) = (960.0, 600.0);
+    const MIN: (f64, f64) = (420.0, 480.0);
     if let Some(fit) = fit_to_work_area((inner.width, inner.height), MIN, (work.width, work.height)) {
         log::info!(
             "window: fitting {}x{} into a {}x{} work area",
@@ -272,16 +272,16 @@ mod tests {
     fn window_fits_small_and_scaled_screens() {
         // Fits a 1920x1040 work area: left alone.
         assert_eq!(
-            fit_to_work_area((1280.0, 820.0), (960.0, 600.0), (1920.0, 1040.0)),
+            fit_to_work_area((1280.0, 820.0), (420.0, 480.0), (1920.0, 1040.0)),
             None
         );
         // 1366x768 laptop (728 tall without the taskbar): shorter, same width.
-        let f = fit_to_work_area((1280.0, 820.0), (960.0, 600.0), (1366.0, 728.0)).unwrap();
+        let f = fit_to_work_area((1280.0, 820.0), (420.0, 480.0), (1366.0, 728.0)).unwrap();
         assert_eq!((f.width, f.height), (1280.0, 680.0));
-        assert_eq!((f.min_width, f.min_height), (960.0, 600.0));
-        // 1280x720 at 150% (853x440 logical work area): smaller than the minimum, which follows.
-        let f = fit_to_work_area((1280.0, 820.0), (960.0, 600.0), (853.0, 440.0)).unwrap();
+        assert_eq!((f.min_width, f.min_height), (420.0, 480.0));
+        // 1280x720 at 150% (853x440 logical work area): lower than the minimum, which follows.
+        let f = fit_to_work_area((1280.0, 820.0), (420.0, 480.0), (853.0, 440.0)).unwrap();
         assert_eq!((f.width, f.height), (837.0, 392.0));
-        assert_eq!((f.min_width, f.min_height), (837.0, 392.0));
+        assert_eq!((f.min_width, f.min_height), (420.0, 392.0));
     }
 }

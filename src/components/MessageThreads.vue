@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, onUnmounted, reactive, ref, watch } from "vue";
-import { ChevronRight, History, Image, Info, LoaderCircle, Lock, Phone, RotateCcw, ShieldQuestionMark, SquarePen, Users, X } from "lucide-vue-next";
+import { ChevronLeft, ChevronRight, History, Image, Info, LoaderCircle, Lock, Phone, RotateCcw, ShieldQuestionMark, SquarePen, Users, X } from "lucide-vue-next";
 import { useTugStore } from "../stores/tug";
 import { useScheduledTextsStore } from "../stores/scheduledTexts";
 import { useBackupStore } from "../stores/backup";
@@ -10,6 +10,7 @@ import MessageAttachments from "./MessageAttachments.vue";
 import { replyUnavailable } from "../lib/availability";
 import { cleanName, clockTime, formatAddress, groupConversations, threadKey, type Conversation, type ConversationItem } from "../lib/format";
 import { shouldStickToBottom } from "../lib/scroll";
+import { TWO, useNarrowerThan } from "../lib/layout";
 import { reuseUnchanged, sameConversation, sameItems } from "../lib/stableList";
 import { olderWindowStart, REVEAL_PX, startIncluding, windowStart } from "../lib/threadWindow";
 import { spots } from "../lib/threadRuns";
@@ -76,9 +77,16 @@ const sections = computed<{ known: Conversation[]; unknown: Conversation[] }>((p
 });
 // The open conversation lives in the store so the Feed can open one directly. With nothing
 // chosen, the newest *known* one opens: opening reads it, and that shouldn't happen to spam.
+// In a narrow window there is room for the list or a conversation, not both: nothing opens until
+// one is chosen (so nothing is read behind the list), and Back puts the list there again.
+const onePane = useNarrowerThan(TWO);
 const selected = computed(
-  () => convs.value.find((c) => c.key === tug.selectedThread) ?? sections.value.known[0] ?? null,
+  () => convs.value.find((c) => c.key === tug.selectedThread) ?? (onePane.value ? null : sections.value.known[0]) ?? null,
 );
+function back() {
+  tug.composeTo = null;
+  tug.selectedThread = null;
+}
 watch(() => selected.value?.key ?? null, (key) => (tug.shownThread = key), { immediate: true });
 const selectedUnknown = computed(() => !!selected.value && sections.value.unknown.some((c) => c.key === selected.value!.key));
 // Opening a conversation brings its whole history in (the window keeps only recent texts).
@@ -442,7 +450,7 @@ async function retry(m: SmsMessage) {
 
 <template>
   <div class="flex min-h-0 flex-1">
-    <nav class="flex w-[280px] shrink-0 flex-col border-r border-hairline" aria-label="Conversations">
+    <nav v-show="!onePane || !selected" :class="['flex flex-col border-hairline', onePane ? 'min-w-0 flex-1' : 'w-[280px] shrink-0 border-r']" aria-label="Conversations">
       <div class="bar pr-2 pl-4">
         <h1 class="headline flex-1 text-[14px]">Messages</h1>
         <button class="btn-icon size-8 text-ink" aria-label="New message" title="New message (Ctrl+N)" @click="tug.pickerOpen = true">
@@ -451,6 +459,9 @@ async function retry(m: SmsMessage) {
       </div>
       <div class="min-h-0 flex-1 overflow-y-auto p-2">
         <ConversationRow v-for="c in sections.known" :key="c.key" :c="c" :active="selected?.key === c.key" @select="select(c.key)" />
+        <p v-if="onePane && !convs.length" class="px-2 py-3 text-[13px] text-muted">
+          {{ replyUnavailable(tug.status, tug.switchContext) || "No texts yet. Press the pencil to write the first one." }}
+        </p>
         <p v-if="convs.length > 0 && sections.known.length === 0" class="px-2 py-3 text-[13px] text-muted">
           Nothing from people you know yet.
         </p>
@@ -476,8 +487,15 @@ async function retry(m: SmsMessage) {
     </nav>
 
     <section v-if="selected" class="relative flex min-w-0 flex-1 flex-col" :aria-label="`Conversation with ${selected.contact}`">
-      <GroupHeader v-if="group" :key="group.id" v-model:naming="naming" :group="group" @person="openPerson" />
+      <GroupHeader v-if="group" :key="group.id" v-model:naming="naming" :group="group" @person="openPerson">
+        <button v-if="onePane" class="btn-icon -ml-2 size-8 text-ink" aria-label="Back to conversations" title="Back" @click="back">
+          <ChevronLeft :size="20" />
+        </button>
+      </GroupHeader>
       <header v-else class="bar px-4">
+        <button v-if="onePane" class="btn-icon -ml-2 size-8 text-ink" aria-label="Back to conversations" title="Back" @click="back">
+          <ChevronLeft :size="20" />
+        </button>
         <AppAvatar :app-id="selected.appId" :label="selected.contact" :photo-key="selected.address ?? undefined" person size="sm" />
         <div class="min-w-0 flex-1 leading-tight">
           <h2 class="headline preview-private truncate text-[14px]">{{ selected.contact }}</h2>
@@ -516,7 +534,7 @@ async function retry(m: SmsMessage) {
         </button>
       </div>
 
-      <div ref="scroller" class="flex-1 overflow-y-auto px-4 pb-4" @scroll.passive="onThreadScroll">
+      <div ref="scroller" class="min-h-0 flex-1 overflow-y-auto px-4 pb-4" @scroll.passive="onThreadScroll">
         <!-- Pushed to the bottom, so a short conversation sits by the reply box like any chat. -->
         <div class="mx-auto flex min-h-full max-w-[760px] flex-col justify-end">
           <template v-for="(item, i) in shownItems" :key="item.id">
@@ -671,7 +689,7 @@ async function retry(m: SmsMessage) {
       </footer>
     </section>
 
-    <EmptyState v-else>
+    <EmptyState v-else-if="!onePane">
       <template v-if="convs.length">Pick a conversation.</template>
       <template v-else>{{ replyUnavailable(tug.status, tug.switchContext) || "No texts yet. Press the pencil to write the first one." }}</template>
     </EmptyState>

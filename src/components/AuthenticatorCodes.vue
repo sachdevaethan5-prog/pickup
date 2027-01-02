@@ -51,12 +51,13 @@ onUnmounted(() => window.clearTimeout(timer));
         </div>
         <button
           v-if="c.shown"
-          class="btn-secondary btn-sm w-24 shrink-0"
+          class="btn-secondary btn-sm w-24 shrink-0 max-two:w-9 max-two:px-0"
+          :title="copied === c.id ? 'Copied' : 'Copy'"
           :aria-label="copied === c.id ? 'Copied' : `Copy the code for ${c.name}`"
           @click="copy(c.id)"
         >
           <component :is="copied === c.id ? Check : Copy" :size="14" />
-          {{ copied === c.id ? "Copied" : "Copy" }}
+          <span class="max-two:hidden">{{ copied === c.id ? "Copied" : "Copy" }}</span>
         </button>
       </li>
     </ul>

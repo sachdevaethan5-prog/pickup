@@ -32,7 +32,7 @@ onUnmounted(() => {
     ref="root"
     role="dialog"
     :aria-label="label"
-    class="header-sheet absolute top-[52px] right-3 z-20 max-h-[calc(100%-68px)] w-80 overflow-x-hidden overflow-y-auto rounded-b-[20px] bg-raised px-1.5 pt-1 pb-2 shadow-float [--ring:var(--color-raised)]"
+    class="header-sheet absolute top-[52px] right-3 z-20 max-h-[calc(100%-68px)] w-80 max-w-[calc(100%-24px)] overflow-x-hidden overflow-y-auto rounded-b-[20px] bg-raised px-1.5 pt-1 pb-2 shadow-float [--ring:var(--color-raised)]"
   >
     <h3 class="flex h-9 items-center justify-between pr-0.5 pl-2 text-[13px] font-semibold text-ink">
       <span class="min-w-0 truncate">{{ title }}</span>

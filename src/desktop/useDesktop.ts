@@ -5,6 +5,7 @@
 import { computed, onMounted, onScopeDispose, reactive, ref, watch } from "vue";
 import { useCallNotch } from "../calls/useCallNotch";
 import { useCallsStore } from "../calls/calls";
+import { SEND_ARM_MS } from "../lib/devtools";
 import { api, errorMessage, on } from "../lib/ipc";
 import type { DesktopShown, PopupPress } from "../types/protocol";
 
@@ -120,7 +121,7 @@ export function useDesktop() {
   const settled = ref(false);
   let settling: number | undefined;
   watch(
-    () => `${shows.value} ${ring.value?.id} ${cards.value.map((c) => c.key)}`,
+    () => `${shows.value} ${ring.value?.id} ${has.value?.ask?.id} ${cards.value.map((c) => c.key)}`,
     () => {
       settled.value = false;
       window.clearTimeout(settling);
@@ -172,6 +173,54 @@ export function useDesktop() {
     if (writing.value !== null && !now.some((c) => c.key === writing.value && c.reply)) void keyboard(null);
   });
 
+  // ---- What an AI tool asks ----
+  /** Which one, also while it's covered. */
+  const asking = computed(() => has.value?.ask?.id ?? null);
+  /** The one uncovered by hand while the screen is shared. */
+  const uncovered = ref<number | null>(null);
+  /** All of it, and nothing of it while the screen is shared. */
+  const ask = computed(() => {
+    const it = has.value?.ask ?? null;
+    return it && (!hidden.value || uncovered.value === it.id) ? it : null;
+  });
+  /** The picture of the phone that's on the screen by now. */
+  const drawn = ref("");
+  const whole = computed(() => !!ask.value && (ask.value.kind !== "phone" || (ask.value.image !== "" && drawn.value === ask.value.image)));
+  /** Yes can be pressed: all of it has been there a moment, and nothing above it has moved since. */
+  const sure = ref(false);
+  /** Counts each time that moment starts again. */
+  const clock = ref(0);
+  let making: number | undefined;
+  watch(
+    () => `${ask.value?.id} ${whole.value} ${shows.value} ${look.value} ${!!problem.value}`,
+    () => {
+      sure.value = false;
+      clock.value++;
+      window.clearTimeout(making);
+      if (whole.value) making = window.setTimeout(() => (sure.value = true), SEND_ARM_MS);
+    },
+    { immediate: true },
+  );
+  /** The one that was pressed, and why that didn't work. */
+  const answered = ref<number | null>(null);
+  const refused = ref("");
+  watch(asking, () => (refused.value = ""));
+  function uncover() {
+    if (settled.value) uncovered.value = asking.value;
+  }
+  /** `id` is the one the button was drawn for. Never another one, and never twice. */
+  async function answer(id: number, yes: boolean) {
+    if (asking.value !== id || answered.value === id || !(yes ? sure.value : settled.value)) return;
+    answered.value = id;
+    refused.value = "";
+    try {
+      await api.devtoolsConfirm(id, yes);
+    } catch (e) {
+      if (answered.value === id) answered.value = null;
+      if (asking.value === id) refused.value = errorMessage(e);
+    }
+  }
+
   const stops: (() => void)[] = [];
   onMounted(async () => {
     stops.push(await on("desktop", (w) => ((has.value = w), (leaving.value = null))));
@@ -185,8 +234,9 @@ export function useDesktop() {
   onScopeDispose(() => {
     window.clearTimeout(arming);
     window.clearTimeout(settling);
+    window.clearTimeout(making);
     for (const stop of stops) stop();
   });
 
-  return { has, leaving, shows, look, ring, hidden, busy, armed, problem, respond, call, note, close, cards, appIcon, drafts, wrong, settled, writing, press, write, send, keyboard };
+  return { has, leaving, shows, look, ring, hidden, busy, armed, problem, respond, call, note, close, cards, appIcon, drafts, wrong, settled, writing, press, write, send, keyboard, asking, ask, drawn, sure, clock, answered, refused, uncover, answer };
 }

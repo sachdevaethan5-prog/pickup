@@ -66,12 +66,13 @@ onUnmounted(() => window.clearTimeout(timer));
               <MessageCircle :size="16" />
             </button>
             <button
-              :class="[i === 0 && fresh(c) ? 'btn-primary' : 'btn-secondary', 'btn-sm w-24 shrink-0']"
+              :class="[i === 0 && fresh(c) ? 'btn-primary' : 'btn-secondary', 'btn-sm w-24 shrink-0 max-two:w-9 max-two:px-0']"
+              :title="copied === c.key ? 'Copied' : 'Copy'"
               :aria-label="copied === c.key ? 'Copied' : `Copy code ${c.code.code}`"
               @click="copy(c)"
             >
               <component :is="copied === c.key ? Check : Copy" :size="14" />
-              {{ copied === c.key ? "Copied" : "Copy" }}
+              <span class="max-two:hidden">{{ copied === c.key ? "Copied" : "Copy" }}</span>
             </button>
           </li>
         </ul>

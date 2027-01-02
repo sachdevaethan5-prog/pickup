@@ -1320,7 +1320,10 @@ impl Engine {
                 // Nobody asked what became of these.
                 None => !keeps(&self.set, l) || !l.record.talked,
             };
-            !(l.delivered && said)
+            // The line can be done with a call seconds before the iPhone takes its notification away. Out of
+            // the list by then, that notification would be a new call.
+            let shown = self.phone.calls.iter().any(|c| l.uids.contains(&c.uid));
+            !(l.delivered && said && !shown)
         });
     }
 

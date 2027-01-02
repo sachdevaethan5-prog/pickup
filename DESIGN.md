@@ -40,7 +40,7 @@ Segoe UI Variable, then Inter. 13 and 14 px in the app, 12 px for quiet text, no
 
 ## The phone panel (`PhonePanel.vue`)
 
-Top to bottom, 252 px wide, on every screen once a phone is paired:
+Top to bottom, 252 px wide, on every screen once a phone is paired (in a window under 900 px it is the rail, see "Beside another window"):
 
 1. **The tile.** The logo's phone hangs from the top edge by its stalk (`PhoneArt` with `hang`). Its screen is a battery: dark where it is empty, cream as far as the charge goes, so 9% looks like 9%. Press it for iPhone settings.
    - Here: tomato tile, the level in cream and as a number. On the tile the leaf is bark, as in the logo, because green on tomato can't be told apart. Everywhere else a connected phone has a green leaf.
@@ -56,10 +56,20 @@ Top to bottom, 252 px wide, on every screen once a phone is paired:
    - Playing: the cover as large as the room allows, the song, the line it has got to, previous, play or pause in a cream circle, next, and the volume.
    - At rest: the same player with the last song this PC saw (kept in `pickup.music.last`), its cover stepped back to 55%, an empty line, previous and next greyed. Play is the one thing to press and it starts music on the phone. If the phone takes the press and nothing starts, a notice says to start a song on the iPhone once.
    - Before any song was ever seen: Pickup's own record (bark grooves, a tomato label), "Nothing playing" and "Press play to start your music". The record also stands in for any song without a cover.
-   - It goes by the room it has, not by the window (a container query on `np-room`). 340 px and up it is the tall player with the square cover, at most 396 px high and at the foot. Under that it is one card with a small cover beside the song. Under 142 px the volume goes. At 960 by 600 it is the small card and nothing scrolls.
+   - It goes by the room it has, not by the window (a container query on `np-room`). 340 px and up it is the tall player with the square cover, at most 396 px high and at the foot. Under that it is one card with a small cover beside the song. Under 142 px the volume goes. At 960 by 600 it is the small card and nothing scrolls. In a window lower than 600 px it steps aside, so the places and the switches fit.
    - It is bark in both themes, with the cover washed across it while there is one.
 
-It scrolls if the window is ever too short. At the smallest window (960 by 600) everything fits without scrolling.
+It scrolls if the window is ever too short. At 960 by 480 and at the smallest window (420 by 480) everything fits without scrolling.
+
+## Beside another window (`lib/layout.ts`, the `two:` and `wide:` variants in `style.css`)
+
+Pickup gets snapped to half, a third or a quarter of the screen. Two widths decide everything, on every page, and the window goes down to 420 by 480.
+
+- **900 px and up (`wide`):** the whole phone panel, as above.
+- **Under 900 px: the rail.** The panel is 64 px of icons with the same things in the same order: the tile (the phone hanging, the battery as a number under it), three squares for what is coming through, the six places (unread as a tomato badge on Messages, a green square for Drop on and iPhone live), the three switches, and the music as its cover and the play button. Every icon says its name when pointed at. Search in the top strip is its icon alone.
+- **700 px and up (`two`):** Messages shows the list and the conversation side by side.
+- **Under 700 px: one at a time.** Messages opens on the list. Choosing a conversation fills the page, and the arrow at its top left goes back to the list, like Settings. Nothing is opened (or marked read) behind the list. Drop and setting up stack into one column, a notification's chips go on a line under its words, Copy on a code is its icon, and the notch hangs between the rail and the top strip's buttons.
+- Sheets and cards that come down from the top never get wider than the window.
 
 ## The iPhone page (`PhonePage.vue`, `LiveScreen.vue`, `lib/liveLook.ts`)
 
@@ -103,6 +113,17 @@ The first thing people see is the tile: tomato, the logo's phone hanging from th
 - It drops out of the top edge (`animate-hang-in`: slides down in 420 ms and lands with a small stretch), stays for its moment, and goes back up (`animate-hang-out`, 180 ms). The call card and every sheet come down the same way.
 - It comes down for one thing, most urgent first: a ringing call (`IncomingCall`), a fresh code with Copy, a Drop transfer, a text that just came in (press to open it), a song that just started. A text and a song stay for 8 seconds.
 - Anything Pickup has to ask (pairing, sending a text, updating, a call) comes down out of the same place as a bark sheet. Search, new message and the backup steps are the same shape in the surface colour.
+
+## A question on the desktop (`src/desktop/Ask.vue`)
+
+When an AI tool wants to text someone, send files or touch the iPhone while Pickup isn't in front, the question hangs from the bar on the desktop, 400 px wide like the rows there, in the bar's gray. Pickup's own window keeps its sheet (`ToolConfirmCard.vue`).
+
+- **Top to bottom:** who asks (12 px, quiet), what (16 px, the one heavy line), then exactly what: the whole message, every file with its folder, every step, what is typed. A long one scrolls in its box and a yellow line says so.
+- **The phone's screen twice.** Whole and small at the left (200 px high), dimmed except the spot, for where. Beside it the spot close up at about the phone's own size, for what is written on it. The ring is always the same yellow with a dark line, so it shows on any screen.
+- **Two equal buttons, no on the left, yes on the right, always.** Yes is the Windows accent, the only colour in the card. While a press would still do nothing it is gray and fills from the left for 1.5 seconds, and starts over when a call comes or goes above it.
+- **One quiet line over the buttons** counts down: "Closes in 1:52 without doing it."
+- **Screen shared:** an eye with a line through it, "An AI tool asks something", and Don't do it beside Show it. Nothing of the question is drawn until Show it.
+- A call stays above it. Texts and codes come under it.
 
 ## Shapes and layout
 

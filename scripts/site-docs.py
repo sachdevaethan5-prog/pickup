@@ -12,7 +12,7 @@ P = {
  "messages.html": ("Texts, notifications, files and music", "Texts", "Texts, notifications, files and music", "Texts and notifications from your iPhone on Windows, which apps come through, sending files with Drop, and music controls.", "What comes through from the start, what you switch on yourself, and how to send a file either way."),
  "calls.html": ("Calls on your PC", "Calls", "Calls on your PC", "Answer iPhone calls on your Windows PC and talk through its speakers and microphone, with one switch to move a call back to the phone.", "Answer on the PC and talk through its speakers and microphone. One switch moves the call back to your iPhone."),
  "iphone.html": ("Your iPhone's screen", "iPhone", "Your iPhone's screen", "See and use your iPhone's screen live inside Pickup on Windows, and how to set up the screen link.", "The iPhone page shows your phone live. Your mouse is the finger, your keyboard types."),
- "ai.html": ("Claude and other AI tools", "AI tools", "Claude and other AI tools", "Connect Claude Code, Codex, Cursor or VS Code to Pickup: what they can read, what they ask you first, and what they can never do.", "It is off until you turn it on. Then an AI tool can read what you allow, and it asks before it sends or taps anything."),
+ "ai.html": ("Claude and other AI tools", "AI tools", "Claude and other AI tools", "Connect Claude Code, Codex, Cursor or VS Code to Pickup: what they can read, what they ask you first, and what they can never do.", "It is off until you turn it on. Then an AI tool can read what you allow, and it asks before it sends anything. It asks before it taps too, unless you switch that off."),
  "crm.html": ("Your own CRM", "CRM", "Connect your own CRM", "Hand your phone calls from Pickup to a program on your own PC: who called, your note and, when you press Record, the recording.", "Pickup can hand each call to a program on your own PC: who it was, your note and, when you press Record, the recording. Your CRM can start a call too."),
  "privacy.html": ("Privacy", "Privacy", "Privacy", "What Pickup keeps on your PC and the few things that go online. No server, no account, no tracking.", "No server, no account, no tracking. Your history is a file on your PC."),
  "help.html": ("When something doesn't work", "Help", "When something doesn't work", "Fixes for Pickup by what you see: pairing, missing texts, pop-ups, Drop, calls and the iPhone's screen.", "Find what you see, then the fix."),
@@ -322,6 +322,8 @@ B["ai.html"] = [
   <div><dt>Sending a text or a file</dt><dd>Pickup shows which tool is asking and what it wants to send. It only goes out when you click <b>Send</b>.</dd></div>
   <div><dt>Tapping or typing on the phone</dt><dd>You see a picture of what it will press, or a list of the steps. It only happens when you click <b>Do it</b>.</dd></div>
 </dl>
+<p>The question comes down at the top of your screen, where calls and texts do, and you answer it there. If Pickup is the window you're in, it asks in there.</p>
+<p>With <b>Tap and type without asking</b> on (Settings, AI tools, under <b>Use your phone</b>), taps, typing and opening apps don't ask. It starts switched off. What sends, buys, deletes or changes something still asks.</p>
 <figure class="tile hangs ask rise">
   <img src="../assets/ai-asks.webp?v=2" width="840" height="538" loading="lazy" alt="Pickup asking: Claude Code, an AI tool, wants to text Zoe. The text is shown, with the buttons Don't send and Send.">
   <figcaption>A sample request.</figcaption>

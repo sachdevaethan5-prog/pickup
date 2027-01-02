@@ -9,7 +9,8 @@
 //!
 //! It always listens to the one process on the phone that knows the Focus. That also says of each text what
 //! conversation it's from, only while it comes, so it's listened to without the bar too: whatever it says
-//! goes on to `groups`. Nothing at all happens unless the phone is set up for the live page.
+//! goes on to `groups`. When that ends it begins again by itself, whoever is there. Nothing at all happens
+//! unless the phone is set up for the live page.
 //!
 //! No AI tool is given any of it.
 
@@ -37,6 +38,9 @@ const FRESH: i64 = 60_000;
 const BACK: Duration = Duration::from_secs(5);
 /// After it stopped working, the wait before the next try. Twice as long each time, up to [`LOOK`].
 const AGAIN: Duration = Duration::from_secs(5);
+/// Why the engine stopped listening when the phone only said nothing, as one that sleeps does. It's still
+/// connected then.
+const QUIET: &str = "the log says nothing";
 /// Every how many of those the phone is searched for at another address, which takes two more programs.
 const SEARCH: u32 = 6;
 
@@ -338,10 +342,11 @@ impl Next {
         self.failed += 1;
     }
 
-    /// It's due, and somebody is there to see it.
-    async fn due(&self) {
+    /// It's due, and somebody is there to see it. While nothing is heard of the phone it's due without them:
+    /// a text that comes meanwhile would never be known as a group's.
+    async fn due(&self, listening: bool) {
         tokio::time::sleep_until(self.at).await;
-        while nobody_looks() {
+        while listening && nobody_looks() {
             tokio::time::sleep(BACK).await;
         }
     }
@@ -360,9 +365,13 @@ type News = UnboundedReceiver<Value>;
 
 impl PhoneLink {
     /// What's known so far, and where the rest comes, the first time an engine is asked. `search`: the
-    /// phone may have another address, if it doesn't answer.
-    async fn look_at_status_bar(&self, search: bool) -> Result<(Value, Option<News>), Trouble> {
+    /// phone may have another address, if it doesn't answer. `lost`: the engine said it doesn't hear the
+    /// phone any more. It would go on with the connection that's gone, and answer all the same.
+    async fn look_at_status_bar(&self, search: bool, lost: bool) -> Result<(Value, Option<News>), Trouble> {
         let mut slot = self.engine.lock().await;
+        if lost && self.live().is_none() && !self.held() {
+            Self::end(&mut slot).await;
+        }
         let said = async {
             let e = self.engine(&mut slot, false).await?;
             Ok((e.status_bar().await?, e.news.take()))
@@ -453,6 +462,10 @@ impl PhoneStatusBar {
         let mut shown = self.shown.subscribe();
         // The engine listens. Without the bar that's all it takes.
         let mut listening = false;
+        // Since when, as the engine says it.
+        let mut heard: Option<Instant> = None;
+        // It stopped, and its connection with it.
+        let mut lost = false;
         let mut news: Option<News> = None;
         let mut next = Next {
             at: Instant::now(),
@@ -467,13 +480,28 @@ impl PhoneStatusBar {
                         continue;
                     }
                     listening = said.as_ref().is_some_and(|s| s["listening"] == true);
+                    let why = said.as_ref().and_then(|s| s["ended"].as_str()).unwrap_or_default();
+                    let quiet = why.contains(QUIET);
+                    lost = said.is_some() && !listening && !quiet;
+                    if listening != heard.is_some() {
+                        // One that ends right away each time is asked less and less often.
+                        if heard.is_some_and(|since| since.elapsed() >= LOOK) {
+                            next.failed = 0;
+                        }
+                        heard = listening.then(Instant::now);
+                        log::info!("phone's log: {}", match (listening, quiet) {
+                            (true, _) => "listening",
+                            (false, true) => "silent, listening again soon",
+                            (false, false) => "not heard any more",
+                        });
+                    }
                     self.change(|bar| match &said {
                         Some(said) => bar.hear(said, now_ms()),
                         // The engine stopped, for one that may act or with its connection.
                         None => past(&mut bar.focus, now_ms()),
                     });
                     match (listening, said) {
-                        (true, _) => next.failed = 0,
+                        (true, _) => {}
                         (false, Some(_)) => next.failed(),
                         (false, None) => {
                             news = None;
@@ -481,12 +509,12 @@ impl PhoneStatusBar {
                         }
                     }
                 }
-                () = next.due(), if on || !listening => {
+                () = next.due(listening), if on || !listening => {
                     next.at = Instant::now() + LOOK;
                     if !phone.ready() {
                         continue;
                     }
-                    match phone.look_at_status_bar(next.failed.is_multiple_of(SEARCH)).await {
+                    match phone.look_at_status_bar(next.failed.is_multiple_of(SEARCH), lost).await {
                         Ok((said, new)) => {
                             news = new.or(news);
                             listening = true;
@@ -520,6 +548,7 @@ mod tests {
 
     use super::super::live::tests::engine;
     use super::*;
+    use tokio::sync::mpsc::UnboundedSender;
 
     const NOW: i64 = 1_800_000_000_000;
 
@@ -741,10 +770,70 @@ mod tests {
         let waits = [0, 5, 10, 20, 40, 60, 60];
         for want in waits {
             let began = Instant::now();
-            next.due().await;
+            next.due(false).await;
             assert_eq!(began.elapsed().as_secs(), want);
             next.failed();
         }
+    }
+
+    /// A phone link whose engine answers every time, also when it doesn't hear the phone any more. What it's
+    /// asked, and where it says its news.
+    async fn with_an_engine(name: &str) -> (Arc<PhoneLink>, Asked, UnboundedSender<Value>) {
+        let data = std::env::temp_dir().join(format!("pickup-{name}-{}", std::process::id()));
+        let link = PhoneLink::with(Arc::new(crate::store::Store::in_memory().unwrap()), &data, true);
+        // It's there, but it isn't a program: no new engine starts here.
+        let file = concat!(env!("CARGO_MANIFEST_DIR"), "/Cargo.toml");
+        link.store.set_setting(super::super::ENGINE, file).unwrap();
+        let (mut e, asked) = engine(vec![json!({"result": said()}); 99]);
+        let (tell, news) = tokio::sync::mpsc::unbounded_channel();
+        (e.launch, e.news) = (link.launch().unwrap(), Some(news));
+        *link.engine.lock().await = Some(e);
+        (link, asked, tell)
+    }
+    type Asked = Arc<std::sync::Mutex<Vec<Value>>>;
+
+    fn ended(why: &str) -> Value {
+        let mut said = said();
+        (said["listening"], said["ended"]) = (json!(false), json!(why));
+        said
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn an_engine_that_lost_the_phone_makes_way_for_a_new_one() {
+        let (link, asked, tell) = with_an_engine("lost").await;
+        tell.send(said()).unwrap();
+        tell.send(ended("device socket io failed")).unwrap();
+        let bar = PhoneStatusBar::new();
+        tokio::select! {
+            () = bar.run(&link, |_, _| ()) => {}
+            () = tokio::time::sleep(Duration::from_secs(30)) => {}
+        }
+        assert_eq!(asked.lock().unwrap().len(), 1, "it isn't asked again");
+        assert!(link.engine.lock().await.is_none());
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn a_phone_that_sleeps_keeps_its_connection_and_is_asked_less_often() {
+        let (link, asked, tell) = with_an_engine("quiet").await;
+        let sleeps = async {
+            for n in 1..=99 {
+                while asked.lock().unwrap().len() < n {
+                    tokio::time::sleep(Duration::from_millis(100)).await;
+                }
+                tell.send(said()).unwrap();
+                tokio::time::sleep(Duration::from_secs(12)).await;
+                tell.send(ended("unexpected response: the log says nothing")).unwrap();
+            }
+        };
+        let bar = PhoneStatusBar::new();
+        tokio::select! {
+            () = bar.run(&link, |_, _| ()) => {}
+            () = sleeps => {}
+            () = tokio::time::sleep(Duration::from_secs(600)) => {}
+        }
+        assert!(link.engine.lock().await.is_some());
+        let times = asked.lock().unwrap().len();
+        assert!((8..=13).contains(&times), "{times} times in 10 minutes");
     }
 
     #[test]

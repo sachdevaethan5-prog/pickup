@@ -861,11 +861,12 @@ fn lines(s: &Screen, (top, bottom): (f64, f64), asked: &Asked, want: &str) -> Ve
     seen.sort_by(|a, b| a.whole.y.total_cmp(&b.whole.y).then(a.whole.x.total_cmp(&b.whole.x)));
 
     let one_person = asked.people.iter().any(|p| fold(p) == fold(want)) || !want.chars().any(char::is_alphabetic);
+    let known = |n: &str| is_number(n) || asked.people.iter().any(|p| fold(p) == fold(n));
     let mut out = Vec::new();
     // Not the small print between them, which can outnumber the texts around a tall one.
     let texts = || {
-        seen.iter()
-            .filter(|i| i.whole.h >= 28.0 && !by_messages(i.said) && !is_replies(i.said) && when(i.said, now).is_none())
+        let small_print = |said| by_messages(said) || is_replies(said) || when(said, now).is_some() || known(said);
+        seen.iter().filter(move |i| i.whole.h >= 28.0 && !small_print(i.said))
     };
     let timed = texts().filter(|i| ending(i.said, now).is_some()).count() * 2 >= texts().count();
     // The voice message just seen: where it is, and whose.
@@ -920,8 +921,9 @@ fn lines(s: &Screen, (top, bottom): (f64, f64), asked: &Asked, want: &str) -> Ve
         {
             continue;
         }
-        let known = |n: &str| is_number(n) || asked.people.iter().any(|p| fold(p) == fold(n));
-        if !one_person && !in_voice && small && left < right && known(i.said) {
+        // Above a group's text, and as wide as the screen on some phones. Where texts say when they came,
+        // a name alone is never one.
+        if !one_person && !in_voice && (timed || (small && left < right)) && known(i.said) {
             out.push(spot(Line::Name(i.said.into()), false));
             continue;
         }
@@ -3663,6 +3665,31 @@ mod tests {
             .unwrap();
         let sender = "+1 (555) 010-0142";
         assert_eq!(said(&c), [(sender, "who is this"), (sender, "hello"), ("You", "hi")]);
+    }
+
+    /// As an iPhone had it: the name above reaches to the right edge, which looked like the owner's own side.
+    #[tokio::test]
+    async fn a_name_above_a_groups_text_isnt_a_text() {
+        let name = |name: &str, h: f64| L::Else(h + 4.0, vec![item("text", name, (60.0, 0.0, W - 60.0, h))]);
+        for h in [16.0, 30.0] {
+            let lines = vec![
+                t("Today 12:31 AM"),
+                name("Robin Miller", h),
+                them("Robin Miller, happy new year, 12:31 AM"),
+                name("Dana Cole", h),
+                them("Dana Cole, you too, 12:32 AM"),
+                me("Your iMessage, Robin Miller, 12:33 AM"),
+            ];
+            let c = go(&Fake::new(vec![("Ski trip", lines)]), "Ski trip", None, 100)
+                .await
+                .unwrap();
+            let all = [
+                ("Robin Miller", "happy new year"),
+                ("Dana Cole", "you too"),
+                ("You", "Robin Miller"),
+            ];
+            assert_eq!(said(&c), all, "{h}");
+        }
     }
 
     #[test]

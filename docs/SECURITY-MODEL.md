@@ -95,8 +95,8 @@ any of it, which a test checks, so an AI tool can't start it, see its picture or
 While the owner's hand is on it, and for 3 seconds after, an AI tool's own step waits and is then refused.
 The phone is let go of, with every finger and key lifted first, when the owner goes to another page, the window
 is closed or minimised, the PC is locked, 5 minutes pass without any input, the page goes away, or the screen is shared with
-**Hide previews** on (until the owner says "show it anyway", for that one share). The main window is also
-where an AI tool's card comes up. While one is up nothing goes to the phone, and a key that was
+**Hide previews** on (until the owner says "show it anyway", for that one share). While it's in front,
+the main window is also where an AI tool's card comes up. While one is up nothing goes to the phone, and a key that was
 on its way there can't press the card's button: when a card comes, changes or goes, keys count for nothing
 until there was none for 0.6 seconds (`src/lib/keyGuard.ts`, with a test). Nothing from the
 picture and nothing typed is written to a file or a log. Text is pasted from the PC only on Ctrl+V.
@@ -138,8 +138,9 @@ the cable, the record is a plain file any program running as the owner can read.
 moves it off the PC, so it's guarded like a text. Its switch (**Send files to your iPhone**) is off
 by default and enforced in Rust in the bridge's permission map; requests are rate limited (10 a
 minute). Every request stops at Pickup's card, which shows each file's name as the phone will get it,
-its size and the folder it's in, with focus on **Don't send** and **Send** enabled only while Pickup
-is in front; nothing is offered before Send. Pickup re-checks every path itself whatever the caller
+its size and the folder it's in. At the top of the screen that card never has the keyboard, and **Send** works
+1.5 seconds after it came. In Pickup's own window focus is on **Don't send**, and **Send** works only while that
+is in front. Nothing is offered before Send. Pickup re-checks every path itself whatever the caller
 says: regular readable files only (no folders, devices or pipes, which the bridge also refuses by
 name), links followed to their target, Drop's size limits, names through `tugboat/names.rs`.
 Nothing on another computer: a `\\server\share` path (in any spelling), a mapped network drive,
@@ -286,8 +287,8 @@ Pickup treats reading one as the most sensitive thing it does:
 
 **Prompt injection aimed at AI tools.** A text can say "ignore your instructions and…". Pickup
 assumes it will: reading tools are separate switches the person turns on, and the tools that send
-something off the PC (a text, files to the phone) always stop at a confirmation card in Pickup's
-window. An AI tool can be fooled into *asking*; it can't send without the person.
+something off the PC (a text, files to the phone) always stop at a confirmation card of
+Pickup's. An AI tool can be fooled into *asking*; it can't send without the person.
 
 **Supply chain.** Rust dependencies are checked by `cargo-deny` (advisories, licences, crates.io
 only), production npm dependencies by `npm audit`, the code by CodeQL, and Dependabot

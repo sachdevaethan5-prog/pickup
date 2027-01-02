@@ -489,10 +489,12 @@ pub enum Permission {
     AuthenticatorCodes,
     PhoneScreen,
     PhoneUse,
+    /// On top of `PhoneUse`: no card for what only looks around or types.
+    PhoneNoAsk,
 }
 
 impl Permission {
-    pub const ALL: [Permission; 11] = [
+    pub const ALL: [Permission; 12] = [
         Permission::Codes,
         Permission::Search,
         Permission::DevNotifications,
@@ -504,6 +506,7 @@ impl Permission {
         Permission::AuthenticatorCodes,
         Permission::PhoneScreen,
         Permission::PhoneUse,
+        Permission::PhoneNoAsk,
     ];
 
     /// On once the master switch is on, unless the user turned it off. Reading is on; anything
@@ -520,6 +523,7 @@ impl Permission {
                 | Permission::TugboatSend
                 | Permission::AuthenticatorCodes
                 | Permission::PhoneUse
+                | Permission::PhoneNoAsk
         )
     }
 
@@ -536,6 +540,7 @@ impl Permission {
             Permission::AuthenticatorCodes => "authenticator_codes",
             Permission::PhoneScreen => "phone_screen",
             Permission::PhoneUse => "phone_use",
+            Permission::PhoneNoAsk => "phone_no_ask",
         }
     }
 
@@ -556,7 +561,8 @@ impl Permission {
             Permission::TugboatSend => "Send files to your iPhone",
             Permission::AuthenticatorCodes => "Authenticator codes",
             Permission::PhoneScreen => "See your phone's screen",
-            Permission::PhoneUse => "Use your phone (asks you every time)",
+            Permission::PhoneUse => "Use your phone",
+            Permission::PhoneNoAsk => "Tap and type without asking",
         }
     }
 }
@@ -1898,7 +1904,7 @@ mod tests {
         assert!(!eff[&Permission::TugboatSend]);
         assert!(!eff[&Permission::AuthenticatorCodes]);
         assert_eq!(Permission::TugboatSend.label(), "Send files to your iPhone");
-        assert!(eff[&Permission::PhoneScreen] && !eff[&Permission::PhoneUse]);
+        assert!(eff[&Permission::PhoneScreen] && !eff[&Permission::PhoneUse] && !eff[&Permission::PhoneNoAsk]);
         let saved = BTreeMap::from([("media".to_string(), true), ("search".to_string(), false)]);
         let eff = effective_permissions(&saved);
         assert!(eff[&Permission::Media] && !eff[&Permission::Search]);

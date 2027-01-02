@@ -75,7 +75,7 @@ const showNumber = computed(() => props.request.kind === "text" && number.value 
       aria-modal="true"
       aria-labelledby="confirm-title"
       aria-describedby="confirm-message"
-      :class="['bark hang animate-hang-in p-5', request.kind === 'phone' ? 'flex w-[620px] gap-6' : 'w-[420px]']"
+      :class="['bark hang animate-hang-in max-h-[calc(100vh-12px)] max-w-[calc(100vw-24px)] overflow-y-auto p-5', request.kind === 'phone' ? 'flex w-[620px] gap-4 two:gap-6' : 'w-[420px]']"
     >
       <div class="flex min-w-0 flex-1 flex-col">
         <template v-if="request.kind === 'text'">
@@ -182,11 +182,11 @@ const showNumber = computed(() => props.request.kind === "text" && number.value 
         </div>
       </div>
       <div v-if="request.kind === 'phone'" class="relative shrink-0 self-start overflow-hidden rounded-xl">
-        <div v-if="!whole" role="status" class="flex aspect-[9/19.5] h-[min(68vh,480px)] flex-col items-center justify-center gap-3 bg-surface-card text-[13px] text-muted">
+        <div v-if="!whole" role="status" class="flex aspect-[9/19.5] h-[min(68vh,480px)] max-two:h-[min(56vh,300px)] flex-col items-center justify-center gap-3 bg-surface-card text-[13px] text-muted">
           <LoaderCircle :size="18" class="animate-spin" />
           Getting your screen
         </div>
-        <img v-else :src="request.image" alt="Your iPhone's screen now" draggable="false" class="block max-h-[min(68vh,480px)] w-auto" />
+        <img v-else :src="request.image" alt="Your iPhone's screen now" draggable="false" class="block max-h-[min(68vh,480px)] w-auto max-two:max-h-[min(56vh,300px)]" />
         <div v-if="whole && markStyle" class="phone-mark absolute rounded-md" :style="markStyle" />
       </div>
     </div>

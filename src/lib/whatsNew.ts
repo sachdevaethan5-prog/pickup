@@ -20,6 +20,18 @@ export interface ReleaseNote {
 /** Newest first. The first entry's version is the one that ships next. */
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    version: "0.2.0",
+    title: "Pickup fits beside your other windows",
+    highlights: [
+      "The window goes much smaller now, down to half a laptop screen or a third of a big one. Messages then shows the list or one conversation, with a way back.",
+      "When an AI tool asks to tap, type or send, the question comes down at the top of your screen and you answer it there. Pickup's window stays where it is.",
+      "A new switch in Settings, AI tools: Tap and type without asking. It starts off. What sends, buys, deletes or changes something still asks.",
+      "After the iPhone's Wi-Fi link drops, it comes back by itself. Before, Focus, Wi-Fi and signal in the bar stood still until Pickup was restarted.",
+      "If you use the phone's screen, get the newer agent-iphone too. It is a separate program, so Pickup can't update it: github.com/sachdevaethan5-prog/agent-iphone/releases",
+      "A missed call reaches a linked CRM once, not twice.",
+    ],
+  },
+  {
     version: "0.1.1",
     title: "A small fix",
     highlights: [

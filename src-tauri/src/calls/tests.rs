@@ -594,6 +594,33 @@ fn an_unanswered_call_is_over_and_not_answered() {
 }
 
 #[test]
+fn a_missed_call_whose_notification_outlasts_the_line_is_one_call() {
+    let mut d = Desk::new(NJ);
+    d.add(1, Category::IncomingCall, PHONE_APP, "Dana Miller");
+    d.now += 2_800;
+    d.call("w1", LineCallState::Ringing, |c| {
+        c.direction = Some(Way::In);
+        c.number = Some(NJ.into());
+    });
+    d.pass(13_000);
+    d.on_line(1, LineCallState::Ended);
+    let ended = d.now;
+    // The iPhone takes its notification away 5 s later.
+    d.pass(5_000);
+    d.phone.removed(1);
+    d.look();
+    d.pass(30_000);
+    let [r] = d.delivered()[..] else {
+        panic!("{:?}", d.delivered())
+    };
+    assert_eq!((r.ended_at, r.talked), (Some(ended), false));
+    assert!(
+        d.engine.idle(),
+        "gone from the list once the iPhone is done with it too"
+    );
+}
+
+#[test]
 fn answered_in_either_order_is_one_call() {
     let mut d = Desk::without_a_line(NJ);
     d.rings(1);

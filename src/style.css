@@ -70,6 +70,13 @@
   --shadow-float: 0 1px 2px rgb(43 22 20 / 0.08), 0 12px 32px rgb(43 22 20 / 0.16);
   /* A block lifted a little off the page behind it. */
   --shadow-lift: 0 0 0 0.5px rgb(43 22 20 / 0.1), 0 1px 2px rgb(43 22 20 / 0.06);
+
+  /* The window's two widths, for Pickup snapped beside another window (lib/layout.ts has the same
+     numbers). From `wide` (900 px) the phone panel is whole. Under it the panel is a rail of icons.
+     From `two` (700 px) a list and what's open in it sit side by side. Under it there is one at a
+     time, with a way back. */
+  --breakpoint-two: 43.75rem;
+  --breakpoint-wide: 56.25rem;
 }
 
 :root {
@@ -267,7 +274,7 @@
 /* A page of its own (Calls, Codes, Drop, Settings, Notifications): its title and its content share
    one column, so their left edges line up at any window width. */
 @utility page-col {
-  @apply mx-auto w-full max-w-[720px] px-6;
+  @apply mx-auto w-full max-w-[720px] px-4 two:px-6;
 }
 @utility page-head {
   @apply page-col flex min-h-[64px] shrink-0 items-end gap-3 pt-4 pb-3;
@@ -475,6 +482,51 @@
   .np-play {
     width: 40px;
     height: 40px;
+  }
+}
+
+/* In the rail (a window under `wide`) the music is its cover and the play button. */
+@container np (max-width: 120px) {
+  .np-in {
+    align-items: center;
+    gap: 6px;
+    padding: 6px 4px;
+  }
+  .np-in > *,
+  .np-in > .np-art,
+  .np-volume,
+  .np-text,
+  .np-side {
+    display: none;
+  }
+  .np-in > .np-head,
+  .np-in > .np-keys,
+  .np-thumb {
+    display: flex;
+  }
+  img.np-thumb {
+    display: block;
+  }
+  .np-keys > :not(.np-play) {
+    display: none;
+  }
+  .np {
+    height: auto;
+  }
+  .np-play {
+    width: 32px;
+    height: 32px;
+    margin: 0;
+  }
+}
+/* A low window (a quarter of the screen): the places and the switches come first, so the music
+   steps aside and the panel closes up a little. Nothing scrolls at the smallest window. */
+@media (height < 37.5rem) {
+  .np-room {
+    display: none;
+  }
+  .phone-panel {
+    gap: 8px;
   }
 }
 

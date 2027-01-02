@@ -211,7 +211,7 @@ Setup and details: [DEVELOPERS.md](DEVELOPERS.md).
   phone's screen and using the phone. **Codes, authenticator codes, music, sending and using the phone
   start off.**
 - A text or a file is only sent after you click **Send** on a card that says which tool is asking and
-  what it wants to send.
+  what it wants to send. The card comes down at the top of your screen, and Pickup's window stays where it is.
 - **Connected tools** shows who used it and when. **Revoke access** cuts them all off.
 - The command: `pickup code [--copy]`, `pickup text <name> "<message>"`, `pickup drop <file>`,
   `pickup now`, `pickup status`, `pickup play`, `pause`, `next`, `previous` and `pickup mcp`. **Add Pickup
@@ -228,6 +228,8 @@ Setup and details: [DEVELOPERS.md](DEVELOPERS.md).
 - An AI tool can go home, scroll and open most apps by itself, but not Settings, Wallet, Mail, Messages
   or your bank. Anything else shows you a picture of what it will press, or a list of the steps, and
   only happens when you click **Do it**.
+- With **Tap and type without asking** switched on, it taps, types and opens any app without that question. What
+  sends, buys, deletes or changes something still asks.
 - It can read one conversation you ask about, both sides, by opening it on the phone. The phone then
   marks it as read.
 - No AI tool can answer a sign-in request.

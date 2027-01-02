@@ -132,7 +132,7 @@ function open() {
     <div
       role="button"
       tabindex="0"
-      class="group relative flex w-full cursor-default items-center gap-3 rounded-lg px-2 py-2.5 text-left hover:bg-surface-soft active:bg-surface-card"
+      class="group relative flex w-full cursor-default items-center gap-x-3 gap-y-1.5 max-two:flex-wrap rounded-lg px-2 py-2.5 text-left hover:bg-surface-soft active:bg-surface-card"
       :aria-expanded="entry.kind === 'stack' && !bodyOpens ? expanded : undefined"
       @click="open"
       @keydown.enter.self="open"
@@ -152,10 +152,11 @@ function open() {
         </span>
       </span>
       <!-- An open stack shows each notification's code on its own line instead. -->
-      <CodeChip v-if="code && !expanded" :code="code.code" :from="[latest]" />
-      <template v-if="!expanded">
+      <!-- In a narrow window what can be pressed goes on a line of its own, under the words. -->
+      <span v-if="!expanded && (code || smart.length)" class="contents max-two:order-last max-two:flex max-two:w-full max-two:flex-wrap max-two:gap-2 max-two:pl-11">
+        <CodeChip v-if="code" :code="code.code" :from="[latest]" />
         <SmartChip v-for="a in smart" :key="`${a.kind}:${a.start}`" :action="a" />
-      </template>
+      </span>
       <span v-if="fresh > 1" class="shrink-0 rounded-md bg-surface-strong px-1.5 text-[12px] font-semibold text-ink tabular-nums">
         {{ fresh }}<span class="sr-only"> new</span>
       </span>

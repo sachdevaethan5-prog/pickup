@@ -43,7 +43,7 @@ onUnmounted(() => window.removeEventListener("keydown", onKey));
 <template>
   <section
     v-if="state"
-    class="fixed right-6 bottom-6 z-40 w-[340px] rounded-xl bg-raised p-4 shadow-float"
+    class="fixed right-6 bottom-6 z-40 w-[340px] max-w-[calc(100vw-48px)] rounded-xl bg-raised p-4 shadow-float"
     role="dialog"
     aria-labelledby="voice-ready-title"
   >

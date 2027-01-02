@@ -38,6 +38,9 @@ const enabled = computed({
   set: (v) => void devtools.setEnabled(v),
 });
 
+// "Tap and type without asking" belongs to "Use your phone": it can't be switched while that is off.
+const needsPhoneUse = (key: string) => key === "phone_no_ask" && !s.value?.permissions.find((p) => p.key === "phone_use")?.on;
+
 const snippets = computed<SetupSnippet[]>(() => (s.value?.cliPath ? setupSnippets(s.value.cliPath) : []));
 const tab = ref<SetupSnippet["id"]>("claude");
 const shown = computed(() => snippets.value.find((x) => x.id === tab.value) ?? snippets.value[0]);
@@ -105,11 +108,11 @@ const COMMANDS: Array<[string, string]> = [
     <template v-if="s?.enabled">
       <p class="caption mb-2 px-4 text-muted">What AI tools can do</p>
       <div class="mb-6 panel-rows">
-        <SettingsRow v-for="p in s.permissions" :key="p.key" :label="p.label" :description="PERMISSION_HELP[p.key]">
+        <SettingsRow v-for="p in s.permissions" :key="p.key" :label="p.label" :description="PERMISSION_HELP[p.key]" :class="p.key === 'phone_no_ask' && 'pl-8'">
           <SettingsSwitch
-            :model-value="p.on"
+            :model-value="p.on && !needsPhoneUse(p.key)"
             :label="p.label"
-            :disabled="devtools.working"
+            :disabled="devtools.working || needsPhoneUse(p.key)"
             @update:model-value="(v: boolean) => devtools.setPermission(p.key, v)"
           />
         </SettingsRow>

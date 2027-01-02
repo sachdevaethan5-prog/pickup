@@ -52,7 +52,8 @@ use settings::ClientRecord;
 
 /// A fresh `DevToolsStatus` whenever anything in Settings › AI tools changes.
 pub const STATUS_EVENT: &str = "devtools-status";
-/// The confirmation card: a `ConfirmRequest` to show, or `null` once it's answered or gone.
+/// The confirmation card: a `ConfirmRequest` to show, or `null` once it's answered or gone. It comes down at
+/// the top of the screen, or in Pickup's own window while that's in front.
 pub const CONFIRM_EVENT: &str = "devtools-confirm";
 /// How long the AI tool's call waits for the phone once the person clicked Send. The text is
 /// saved and queued before this starts and the worker always answers, so running out only stops
@@ -518,7 +519,6 @@ impl DevTools {
         };
         let until = req.expires_at;
         let _ = self.app.emit(CONFIRM_EVENT, Some(req));
-        crate::tray::show(&self.app);
         if let Some(shot) = shot {
             let taken = shot.await?;
             lock(&self.confirms).picture(card.id, taken);

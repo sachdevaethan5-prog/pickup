@@ -139,7 +139,7 @@ const showVolume = computed(() => volumeShown(np.value, tug.connected, available
 
 <template>
   <div class="np-room">
-    <section :class="['np bark', !available && 'np-rest']" aria-label="Music on your iPhone">
+    <section :class="['np bark', !available && 'np-rest']" aria-label="Music on your iPhone" :title="title ?? undefined">
       <!-- The cover, out of focus, under a wash of bark so the words keep their contrast. -->
       <img v-if="cover" :src="cover" alt="" class="np-wash" aria-hidden="true" />
       <span v-if="cover" class="absolute inset-0 bg-bark/70" aria-hidden="true" />
@@ -158,14 +158,14 @@ const showVolume = computed(() => volumeShown(np.value, tug.connected, available
           <img v-if="cover" :src="cover" alt="" class="np-cover" />
           <span v-else class="np-record" />
         </div>
-        <div class="flex items-center gap-2.5">
+        <div class="np-head flex items-center gap-2.5">
           <img v-if="cover" :src="cover" alt="" class="np-thumb size-9 shrink-0 rounded-md object-cover" />
           <span v-else class="np-thumb np-record size-9 shrink-0" aria-hidden="true" />
-          <div class="min-w-0 flex-1">
+          <div class="np-text min-w-0 flex-1">
             <p class="truncate text-[13px] leading-tight font-medium text-ink">{{ title }}</p>
             <p class="mt-0.5 truncate text-[12px] leading-tight text-body">{{ line }}</p>
           </div>
-          <button v-if="available && pc.show && !pcLine" class="btn-icon -mr-1.5 text-body" aria-label="Play on this PC" :title="pc.title" @click="pcAudio.press()">
+          <button v-if="available && pc.show && !pcLine" class="np-side btn-icon -mr-1.5 text-body" aria-label="Play on this PC" :title="pc.title" @click="pcAudio.press()">
             <Speaker :size="15" />
           </button>
         </div>
@@ -173,7 +173,7 @@ const showVolume = computed(() => volumeShown(np.value, tug.connected, available
         <NowPlayingProgress :np="np" />
 
         <!-- The outer controls show only for a player that offers them. -->
-        <div class="flex items-center justify-center gap-0.5">
+        <div class="np-keys flex items-center justify-center gap-0.5">
           <button v-if="available && supportsDislike(np)" class="btn-icon text-body" aria-label="Dislike song" title="Dislike this song" @click="tug.media('dislikeTrack')">
             <ThumbsDown :size="14" />
           </button>

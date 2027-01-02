@@ -6,6 +6,8 @@
 //! - A list of steps ([`super::steps`]) with any of those in it shows one card for all of it first. What
 //!   sends, pays, deletes or changes something, and what's in one of those apps, still has its own when
 //!   it's reached ([`asks_again`]).
+//! - With "without asking" switched on there's no card for the list, and being in one of those apps is no
+//!   reason for one. What sends, pays, deletes or changes something still has its own.
 //! - While a sign-in request is on the phone nothing is allowed, with or without a click: the owner
 //!   answers those in the sign-in window.
 //! - Right before acting the phone is looked at again, and nothing is pressed if what the owner
@@ -265,28 +267,37 @@ pub fn needs_click(action: &PhoneAction, opening: Option<&App>, s: &Screen) -> b
         PhoneAction::Swipe(Direction::Left | Direction::Right) => true,
         // A finger on a slider or a picker changes it.
         PhoneAction::Swipe(_) | PhoneAction::ScrollTo { .. } | PhoneAction::Read { .. } => {
-            in_guarded(s)
-                || path(Direction::Up, s)
-                    .iter()
-                    .any(|p| s.under(*p).iter().any(|(kind, _)| *kind == "adjustable"))
+            in_guarded(s) || on_a_slider(s)
         }
         PhoneAction::Home => in_guarded(s),
         PhoneAction::OpenApp { .. } => in_guarded(s) || opening.is_none_or(guarded),
     }
 }
 
+fn on_a_slider(s: &Screen) -> bool {
+    path(Direction::Up, s)
+        .iter()
+        .any(|p| s.under(*p).iter().any(|(kind, _)| *kind == "adjustable"))
+}
+
 /// Whether this step of a list the owner said yes to still needs a yes of its own, with the screen as
-/// it is when it's reached. Only what's surely harmless doesn't.
-pub(super) fn asks_again(action: &PhoneAction, target: Option<&Item>, s: &Screen) -> bool {
+/// it is when it's reached. Only what's surely harmless doesn't. `free`: the owner switched the asking
+/// off, so it isn't the app that decides, unless nobody knows which one it is.
+pub(super) fn asks_again(action: &PhoneAction, target: Option<&Item>, s: &Screen, free: bool) -> bool {
+    let careful = match free {
+        true => s.front().is_none_or(|a| a.id.is_none()),
+        false => in_guarded(s),
+    };
     match action {
         // The card for the list named the app, and nothing in one is touched.
         PhoneAction::Home | PhoneAction::OpenApp { .. } => false,
         PhoneAction::Tap { .. } | PhoneAction::TapCalled { .. } => {
-            in_guarded(s) || !target.is_some_and(|t| is_harmless(t, s))
+            careful || !target.is_some_and(|t| is_harmless(t, s))
         }
-        PhoneAction::Type { .. } => in_guarded(s) || !target.is_some_and(|t| t.kind != "secure_text_field"),
+        PhoneAction::Type { .. } => careful || !target.is_some_and(|t| t.kind != "secure_text_field"),
         // Sideways can also be how something in a list is deleted.
-        action => needs_click(action, None, s),
+        PhoneAction::Swipe(Direction::Left | Direction::Right) => true,
+        PhoneAction::Swipe(_) | PhoneAction::ScrollTo { .. } | PhoneAction::Read { .. } => careful || on_a_slider(s),
     }
 }
 
@@ -716,7 +727,7 @@ mod tests {
         mut ask: impl FnMut(crate::devtools::confirm::Ask) -> F,
     ) -> Result<PhoneOutcome, BridgeError> {
         let action = std::slice::from_ref(action);
-        let ran = crate::phone_link::steps::run(phone, action, seen, false, go_on, |a, _| ask(a)).await?;
+        let ran = crate::phone_link::steps::run(phone, action, seen, false, false, go_on, |a, _| ask(a)).await?;
         match ran.outcome {
             PhoneOutcome::Stopped => Err(BridgeError::new(ErrorCode::Invalid, ran.detail)),
             outcome => Ok(outcome),

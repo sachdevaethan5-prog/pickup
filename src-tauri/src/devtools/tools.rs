@@ -334,8 +334,12 @@ async fn phone_act(
         _ => None,
     };
     let codes = on[&Permission::Codes];
+    let free = on[&Permission::PhoneNoAsk];
     let may = || {
         dt.may_use_phone(Permission::PhoneUse)?;
+        if free {
+            dt.may_use_phone(Permission::PhoneNoAsk)?;
+        }
         if reads {
             dt.may_use_phone(Permission::PhoneScreen)?;
         }
@@ -355,7 +359,7 @@ async fn phone_act(
     let _ = dt.phone.spent().await;
     let began = Instant::now();
     let phone = Patient::new(&dt.phone, may, waiting::owner(&dt.app, &["main"]));
-    let ran = steps::run(&phone, asked, seen.as_deref(), !codes, may, ask).await;
+    let ran = steps::run(&phone, asked, seen.as_deref(), !codes, free, may, ask).await;
     let answer = match ran {
         Ok(ran) => {
             let sees = on[&Permission::PhoneScreen].then_some(|| dt.may_use_phone(Permission::PhoneScreen));

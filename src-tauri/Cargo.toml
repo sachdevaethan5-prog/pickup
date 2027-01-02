@@ -1,6 +1,6 @@
 [package]
 name = "tug"
-version = "0.1.1"
+version = "0.2.0"
 description = "Your iPhone's messages, calls and sign-in codes on Windows"
 authors = ["Ethan Sachdeva", "tug contributors"]
 license = "MIT"

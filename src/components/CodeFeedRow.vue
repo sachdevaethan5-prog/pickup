@@ -20,7 +20,7 @@ const when = () => relativeTime(new Date(props.entry.at));
     <div
       role="button"
       tabindex="0"
-      class="group relative flex w-full cursor-default items-center gap-3 rounded-lg px-2 py-2.5 text-left hover:bg-surface-soft active:bg-surface-card"
+      class="group relative flex w-full cursor-default items-center gap-x-3 gap-y-1.5 max-two:flex-wrap rounded-lg px-2 py-2.5 text-left hover:bg-surface-soft active:bg-surface-card"
       @click="tug.openThread(entry.conversationKey)"
       @keydown.enter.self="tug.openThread(entry.conversationKey)"
       @keydown.space.self.prevent="tug.openThread(entry.conversationKey)"
@@ -33,7 +33,7 @@ const when = () => relativeTime(new Date(props.entry.at));
         </span>
         <span class="preview-private mt-0.5 block truncate text-[13px] text-ink">{{ entry.body }}</span>
       </span>
-      <CodeChip :code="entry.code.code" />
+      <span class="contents max-two:order-last max-two:flex max-two:w-full max-two:flex-wrap max-two:gap-2 max-two:pl-11"><CodeChip :code="entry.code.code" /></span>
       <span class="w-12 shrink-0 text-right text-[12px] text-muted tabular-nums">{{ when() }}</span>
       <span class="row-actions">
         <span

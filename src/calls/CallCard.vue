@@ -57,7 +57,7 @@ onMounted(async () => {
       aria-labelledby="ask-name"
       aria-describedby="ask-detail"
       tabindex="-1"
-      :class="['bark hang animate-hang-in w-[400px] p-4 outline-none', hidden && 'previews-hidden']"
+      :class="['bark hang animate-hang-in w-[400px] max-w-[calc(100vw-24px)] p-4 outline-none', hidden && 'previews-hidden']"
       @keydown.capture="onKey"
       @keyup.capture="onKey"
     >

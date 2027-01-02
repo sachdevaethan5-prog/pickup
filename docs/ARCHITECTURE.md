@@ -254,7 +254,8 @@ AI tool ─stdio─► bin\pickup.exe mcp (rmcp) ─named pipe─► tug-bridge 
   hello → "off"? → challenge/proof (HMAC over nonces) → call
   ─► DevTools::handle: switch on? rate limit ok? ─► devtools/tools.rs ─► store / Shared / MapHandle
 send_text: recipient::resolve ─► confirm.rs opens a card ─► emit "devtools-confirm"
-  ─► ToolConfirmCard.vue (Send armed after 1.5 s, window focused) ─► devtools_confirm
+  ─► desktop.rs, at the top of the screen (Send armed after 1.5 s), or ToolConfirmCard.vue while
+     Pickup's window is in front (and focused) ─► devtools_confirm
   ─► Approved? map::service::send_text (same path as above) ─► result back over the pipe
 ```
 

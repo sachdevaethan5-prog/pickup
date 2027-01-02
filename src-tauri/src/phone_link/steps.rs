@@ -60,12 +60,13 @@ pub struct Ran {
 /// Do `asked`, in order. `seen` is the screen the first one names when it taps by number. `go_on` is
 /// asked again after every look, right before anything is sent (the switches, a sign-in that just
 /// arrived), and `ask` shows a card, which has to have its picture before it counts as a yes. `hide`
-/// takes one-time codes out of what's read.
+/// takes one-time codes out of what's read. `free`: only what still needs a yes of its own shows a card.
 pub async fn run<'p, P, F>(
     phone: &'p P,
     asked: &[PhoneAction],
     seen: Option<&Screen>,
     hide: bool,
+    free: bool,
     go_on: impl Fn() -> Result<(), Trouble> + Send + Sync,
     ask: impl FnMut(Ask, Shot<'p>) -> F,
 ) -> Result<Ran, BridgeError>
@@ -73,15 +74,17 @@ where
     P: Phone,
     F: Future<Output = Result<Resolution, BridgeError>>,
 {
-    run_for(BUDGET, phone, asked, seen, hide, go_on, ask).await
+    run_for(BUDGET, phone, asked, seen, hide, free, go_on, ask).await
 }
 
+#[allow(clippy::too_many_arguments)]
 async fn run_for<'p, P, F>(
     budget: Duration,
     phone: &'p P,
     asked: &[PhoneAction],
     seen: Option<&Screen>,
     hide: bool,
+    free: bool,
     go_on: impl Fn() -> Result<(), Trouble> + Send + Sync,
     mut ask: impl FnMut(Ask, Shot<'p>) -> F,
 ) -> Result<Ran, BridgeError>
@@ -90,7 +93,7 @@ where
     F: Future<Output = Result<Resolution, BridgeError>>,
 {
     go_on()?;
-    let mut walk = Walk::new(find_apps(phone, asked).await?, seen, hide);
+    let mut walk = Walk::new(find_apps(phone, asked).await?, seen, hide, free);
     // Something in it needs a click whatever the phone shows, so it's asked before anything is touched,
     // and before the phone may be touched at all.
     let mut first = walk.sure;
@@ -235,8 +238,9 @@ struct Walk<'a> {
     touched: bool,
     /// The app the next step is about.
     app: Option<App>,
-    /// The owner said yes to the list.
+    /// The owner said yes to the list, or switched that question off.
     all: bool,
+    free: bool,
     /// The owner said yes to this very step.
     yes: bool,
     /// What the card for this step showed.
@@ -247,7 +251,7 @@ struct Walk<'a> {
 }
 
 impl Walk<'_> {
-    fn new(steps: Vec<(PhoneAction, Option<App>)>, seen: Option<&Screen>, hide: bool) -> Walk<'_> {
+    fn new(steps: Vec<(PhoneAction, Option<App>)>, seen: Option<&Screen>, hide: bool, free: bool) -> Walk<'_> {
         let sure = |(action, app): &(PhoneAction, Option<App>)| match action {
             PhoneAction::Tap { .. } | PhoneAction::TapCalled { .. } | PhoneAction::Type { .. } => true,
             PhoneAction::Swipe(d) => matches!(d, Direction::Left | Direction::Right),
@@ -255,14 +259,15 @@ impl Walk<'_> {
             _ => false,
         };
         Walk {
-            sure: steps.iter().any(sure),
+            sure: !free && steps.iter().any(sure),
             steps,
             seen,
             hide,
             at: 0,
             touched: false,
             app: None,
-            all: false,
+            all: free,
+            free,
             yes: false,
             shown: None,
             waits: 0,
@@ -312,7 +317,7 @@ impl Walk<'_> {
                 return Ok(Turn::Ask(self.card_for_all()));
             }
             let asks = if self.all {
-                asks_again(&action, target, now)
+                asks_again(&action, target, now, self.free)
             } else {
                 clicks
             };
@@ -723,6 +728,15 @@ mod tests {
         steps: &[PhoneAction],
         answers: &[Resolution],
     ) -> (Vec<String>, Result<Ran, BridgeError>) {
+        go_as(false, phone, steps, answers).await
+    }
+
+    async fn go_as(
+        free: bool,
+        phone: &MadeUpPhone,
+        steps: &[PhoneAction],
+        answers: &[Resolution],
+    ) -> (Vec<String>, Result<Ran, BridgeError>) {
         let mut cards = Vec::new();
         let mut answers = answers.iter();
         let ran = run(
@@ -730,6 +744,7 @@ mod tests {
             steps,
             None,
             true,
+            free,
             || Ok(()),
             |ask, shot| {
                 let Ask::Phone {
@@ -796,6 +811,45 @@ mod tests {
                 go(&phone, &[tap("Groceries"), tap("Groceries")], &[YES]).await.0.len(),
                 1
             );
+        }
+    }
+
+    #[tokio::test]
+    async fn without_asking_only_what_does_something_shows_a_card() {
+        let phone = MadeUpPhone::showing([list(), list(), searching()]);
+        let steps = [open("Notes"), tap("Search"), typing("milk")];
+        let (cards, ran) = go_as(true, &phone, &steps, &[]).await;
+        assert_eq!((cards.len(), ran.unwrap().outcome), (0, PhoneOutcome::Done));
+        assert_eq!(phone.done().len(), 3);
+        // In Settings too, where everything has a card otherwise.
+        let settings = || {
+            let rows = [
+                ("button", "General", 200.0),
+                ("switch", "Airplane Mode", 300.0),
+                ("button", "Erase All", 400.0),
+            ];
+            screen("com.apple.Preferences", &rows)
+        };
+        for (label, cards) in [("General", 0), ("Airplane Mode", 1), ("Erase All", 1)] {
+            let phone = MadeUpPhone::showing([settings(), settings()]);
+            let (shown, ran) = go_as(true, &phone, &[tap(label)], &[Resolution::Declined]).await;
+            assert_eq!(shown.len(), cards, "{label}");
+            assert_eq!(phone.done().len(), 1 - cards, "{label}");
+            assert!(ran.is_ok());
+        }
+        // An app nobody knows the name of, a password, and sideways, which can delete.
+        let mut password = searching();
+        password.items[0].kind = "secure_text_field".into();
+        let mut nameless = list();
+        nameless.apps.clear();
+        for (now, step) in [
+            (password, typing("milk")),
+            (nameless, tap("Groceries")),
+            (list(), PhoneAction::Swipe(Direction::Left)),
+        ] {
+            let phone = MadeUpPhone::showing([now.clone(), now]);
+            let (shown, _) = go_as(true, &phone, &[step], &[Resolution::Declined]).await;
+            assert!(shown.len() == 1 && phone.done().is_empty(), "{shown:?}");
         }
     }
 
@@ -941,11 +995,11 @@ mod tests {
         let phone = MadeUpPhone::showing([list()]);
         let steps = [tap("Groceries"), tap("Groceries")];
         let yes = |_, _| async { Ok(YES) };
-        let ran = run(&phone, &steps, None, false, on, yes).await.unwrap();
+        let ran = run(&phone, &steps, None, false, false, on, yes).await.unwrap();
         assert_eq!(ran.detail, "Step 2: switched off");
         assert_eq!((states(&ran), phone.done().len()), (vec![Done, Stopped], 1));
 
-        let ran = run_for(Duration::ZERO, &phone, &steps, None, false, || Ok(()), yes).await;
+        let ran = run_for(Duration::ZERO, &phone, &steps, None, false, false, || Ok(()), yes).await;
         assert_eq!(states(&ran.unwrap()), [Stopped, NotDone]);
         // Another card is up when it needs its own.
         let phone = MadeUpPhone::showing([list(), list(), screen(NOTES, &[("button", "Send", 200.0)])]);
@@ -959,7 +1013,16 @@ mod tests {
             };
             async { answer }
         };
-        let ran = run(&phone, &[tap("Groceries"), tap("Send")], None, false, || Ok(()), busy).await;
+        let ran = run(
+            &phone,
+            &[tap("Groceries"), tap("Send")],
+            None,
+            false,
+            false,
+            || Ok(()),
+            busy,
+        )
+        .await;
         assert_eq!(states(&ran.unwrap()), [Done, Stopped]);
     }
 

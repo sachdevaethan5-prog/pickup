@@ -29,7 +29,7 @@ const c = computed(() => (update.confirm.open ? update.confirm : null));
       aria-modal="true"
       aria-labelledby="update-title"
       aria-describedby="update-notes"
-      class="bark hang animate-hang-in w-[400px] p-5"
+      class="bark hang animate-hang-in w-[400px] max-w-[calc(100vw-24px)] p-5"
     >
       <p id="update-title" class="headline text-[20px] leading-tight">
         Update to {{ c.version }}?

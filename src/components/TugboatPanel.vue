@@ -111,11 +111,11 @@ const clipWaiting = computed(() => s.value.clip?.state === "waiting");
   <div class="flex h-full min-h-0 flex-col bg-page">
     <header class="page-head max-w-[908px]!">
       <h1 class="page-title">Drop</h1>
-      <p class="min-w-0 flex-1 truncate pb-1 text-[12px] text-muted">Files and text between your phone and this PC, over your own Wi-Fi</p>
+      <p class="min-w-0 flex-1 truncate pb-1 text-[12px] text-muted max-two:invisible">Files and text between your phone and this PC, over your own Wi-Fi</p>
       <button v-if="s.phase !== 'off'" class="btn-secondary btn-sm" title="Turn Drop off (Esc)" @click="requestClose">Turn off</button>
     </header>
 
-    <div v-if="confirmClose" class="mx-auto mb-3 flex w-[calc(100%-48px)] max-w-[860px] shrink-0 items-center gap-3 rounded-xl bg-raised px-4 py-3 shadow-lift" role="alert">
+    <div v-if="confirmClose" class="mx-auto mb-3 flex w-[calc(100%-32px)] max-w-[860px] shrink-0 items-center two:w-[calc(100%-48px)] gap-3 rounded-xl bg-raised px-4 py-3 shadow-lift" role="alert">
       <p class="flex-1 text-[13px] text-ink">
         {{ pending === "unsaved" ? `Your ${phoneName} hasn't saved every file yet.` : "Files are still moving." }} Turn off anyway?
       </p>
@@ -123,8 +123,8 @@ const clipWaiting = computed(() => s.value.clip?.state === "waiting");
       <button class="btn-primary btn-sm" @click="requestClose">Turn off</button>
     </div>
 
-    <div class="min-h-0 flex-1 overflow-y-auto px-6 pb-6">
-      <div class="mx-auto grid max-w-[860px] grid-cols-[minmax(0,1fr)_272px] items-start gap-4">
+    <div class="min-h-0 flex-1 overflow-y-auto px-4 pb-6 two:px-6">
+      <div class="mx-auto grid max-w-[860px] grid-cols-1 items-start gap-4 two:grid-cols-[minmax(0,1fr)_272px]">
         <div>
           <SettingsGroup :title="`To your ${phoneName}`">
             <div class="p-2">

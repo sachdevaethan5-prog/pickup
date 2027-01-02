@@ -2,7 +2,7 @@
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "Pickup",
   "mainBinaryName": "pickup",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "identifier": "io.github.sachdevaethan5-prog.pickup",
   "build": {
     "beforeDevCommand": "npm run build:tugboat && npm run build:cli && npm run dev",
@@ -17,8 +17,8 @@
         "title": "Pickup",
         "width": 1280,
         "height": 820,
-        "minWidth": 960,
-        "minHeight": 600,
+        "minWidth": 420,
+        "minHeight": 480,
         "visible": false,
         "focus": false
       }

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // Pickup on the desktop: a column that hangs from the top edge of the screen. A call as the notch has it,
-// then one line about what was just pressed, then what popped up (Popups.vue). The window is cut to what's
-// drawn, so this says how big that is whenever it changes. What it shows is decided in `useDesktop`.
+// then what an AI tool asks (Ask.vue), then one line about what was just pressed, then what popped up
+// (Popups.vue). The window is cut to what's drawn, so this says how big that is whenever it changes. What it shows is decided in `useDesktop`.
 // It has the colours of the bar it comes out of, not the notch's in Pickup's own window (`gray.css`).
 import { computed, nextTick, onMounted, onScopeDispose, ref, watch } from "vue";
 import { Check } from "lucide-vue-next";
@@ -10,6 +10,7 @@ import RingingCard from "../calls/RingingCard.vue";
 import { cleanName } from "../lib/format";
 import { api } from "../lib/ipc";
 import type { DesktopPlaced } from "../types/protocol";
+import Ask from "./Ask.vue";
 import Popups from "./Popups.vue";
 import { BAR, both, boxOf, comes, grows, painted, slides, still, type Box, type DesktopRoom } from "./motion";
 import { useDesktop } from "./useDesktop";
@@ -51,12 +52,14 @@ const called = computed(() => {
 });
 const rows = computed(() => cards.value.filter((c) => c !== line.value));
 const more = computed(() => win.has.value?.more ?? 0);
-const draws = computed(() => shows.value !== null || cards.value.length > 0);
+const draws = computed(() => shows.value !== null || win.asking.value !== null || cards.value.length > 0);
 
 /** What's drawn, by its `data-part`. A new one comes in, and a call that changes shape grows into it. */
 const parts = computed(() => {
   const all = new Map<string, string>();
   if (shows.value) all.set("call", win.look.value);
+  // Uncovered it's another shape, and grows into it.
+  if (win.asking.value !== null) all.set("ask", `${win.asking.value} ${!win.ask.value}`);
   if (line.value) all.set("line", `${line.value.key}`);
   if (rows.value.length) all.set("rows", "");
   for (const c of rows.value) all.set(`row ${c.key}`, "");
@@ -217,7 +220,7 @@ async function drag(what: "grab" | "move" | "drop") {
 }
 function down(e: PointerEvent) {
   dragging = false;
-  from = e.button || (e.target as HTMLElement).closest("button:not([data-open]), .nr") ? null : { x: e.screenX, y: e.screenY };
+  from = e.button || (e.target as HTMLElement).closest("button:not([data-open]), .nr, .a-box") ? null : { x: e.screenX, y: e.screenY };
 }
 async function moved(e: PointerEvent) {
   if (!from) return;
@@ -281,6 +284,7 @@ function clicked(e: MouseEvent) {
         <p v-if="problem" role="status" class="max-w-[400px] px-4 pb-3 text-[13px] leading-[18px] text-error">{{ problem }}</p>
       </template>
     </div>
+    <Ask v-if="win.asking.value !== null" :key="win.asking.value" data-part="ask" class="shape" :win="win" />
     <div v-if="line" :key="line.key" data-part="line" class="shape bark hang n-line" role="status">
       <span :class="['sign', line.what]"><i v-if="line.what === 'busy'" class="spin" /><Check v-else :size="14" /></span><span class="says"><template v-if="called">{{ called[0] }}<span class="called">{{ line.name }}</span>{{ called[1] }}</template><template v-else>{{ line.title }}</template></span>
     </div>

@@ -83,6 +83,13 @@ pub fn from_log(shared: &Arc<Shared>, at: i64, line: &str) {
     let Some(sighting) = log::parse(at, line, now_ms()) else {
         return;
     };
+    // So a text that stayed with its sender can be told from one the phone said nothing about.
+    let kind = match sighting.kind {
+        Kind::Direct => "one person's",
+        Kind::Group(_) => "a group's",
+        Kind::Unclear => "unclear",
+    };
+    ::log::info!("groups: the phone says a text is {kind}");
     shared.group_lines.add(sighting);
     look(shared, None);
     look_again(shared);

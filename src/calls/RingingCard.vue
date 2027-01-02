@@ -70,7 +70,7 @@ const tip = computed(() => (answersHere.value ? "Answer on this PC" : props.desk
     aria-modal="true"
     aria-labelledby="call-name"
     aria-describedby="call-detail"
-    class="bark hang w-[400px] p-4 outline-none"
+    class="bark hang w-[400px] max-w-[calc(100vw-24px)] p-4 outline-none"
   >
     <div class="flex items-center gap-3">
       <div class="relative size-12 shrink-0" aria-hidden="true">

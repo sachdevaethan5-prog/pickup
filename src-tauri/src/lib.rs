@@ -302,6 +302,8 @@ pub fn run() {
                 tugboat.clone(),
                 phone.clone(),
             );
+            #[cfg(windows)]
+            desktop::hear_questions(app.handle());
             devtools.start();
             #[cfg(debug_assertions)]
             sign_in::pretend(app.handle());
